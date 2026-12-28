@@ -74,7 +74,8 @@ public class TreeLine
 
   public void SetFruitsAfterAWhile(DateTime elapsedTime, int remainingFruits)
   {
-    Fruits = (int)(remainingFruits + (60 / FruitPerHour * (DateTime.Now - elapsedTime).TotalMinutes));
+    double minutes = Math.Max(0, (DateTime.Now - elapsedTime).TotalMinutes);
+    Fruits = (int)(remainingFruits + minutes * FruitPerHour / 60.0);
   }
   public void Update()
   {

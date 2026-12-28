@@ -38,7 +38,8 @@ public static class SaveCapture
       foreach (Beboo beboo in map.Beboos)
       {
         // A racer is a stand-in for the duration of a race, not one of the player's beboos.
-        if (beboo.Racer) continue;
+        // The player's entrant also appears on this temporary map, but is saved at home.
+        if (beboo.Racer || map.IsRaceMap) continue;
         bebooInfos.Add(new BebooInfo(
             beboo.Name, beboo.Age, beboo.Happiness, beboo.Energy,
             beboo.SwimLevel, beboo.VoicePitch, beboo.BebooType)
@@ -52,10 +53,12 @@ public static class SaveCapture
     }
 
     SaveParameters save = game.Save;
+    DateTime now = DateTime.Now;
+    var todayTries = Competition.TodayTries;
     SaveParameters parameters = new(
         CultureInfo.CurrentUICulture.Name,
         game.SoundSystem.Volume,
-        lastPayed: DateTime.Now,
+        lastPayed: now,
         flags: save.Flags,
         playerName: save.PlayerName,
         fruitsBasket: save.FruitsBasket ?? [],
@@ -66,11 +69,11 @@ public static class SaveCapture
         currentMap: game.Map?.Preset ?? MapPreset.garden,
         mapInfos: mapInfos,
         raceScores: Race.RaceScores,
-        raceTodayTries: Competition.TodayTries.GetValueOrDefault(CompetitionType.Race),
+        raceTodayTries: todayTries.GetValueOrDefault(CompetitionType.Race),
         raceTotalWin: Race.TotalWin,
         musicLevel: game.SoundSystem.MusicVolume,
         enabledMods: [.. Modding.ModManager.Enabled],
-        competitionTries: Competition.TodayTries);
+        competitionTries: todayTries);
 
     parameters.MusicMuted = game.SoundSystem.MusicMuted;
     // Everything discovered this run counts as seen, so the startup list does not ask again.

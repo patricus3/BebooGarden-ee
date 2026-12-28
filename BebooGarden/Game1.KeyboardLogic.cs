@@ -201,21 +201,17 @@ public partial class Game1
       // Shared with the phone's double tap; see GameCore.PlayerActions.UseHere.
       GameCore.PlayerActions.UseHere(this);
     }
-    if (currentKeyboardState.GetPressedKeyCount() > 0)
+    foreach (Keys key in currentKeyboardState.GetPressedKeys())
     {
-      var key = currentKeyboardState.GetPressedKeys()[0];
-      if (MonoUtil.IsKeyDigit(key, out int keyInt) && keyInt > 0)
-      {
-        if (Map != null && keyInt <= Map.Beboos.Count)
-        {
-          var sortedBeboos = new List<Beboo>(Map.Beboos);
-          sortedBeboos.Sort(delegate (Beboo x, Beboo y) { return x.Age.CompareTo(y.Age); });
-          var beboo = Map.Beboos[keyInt - 1];
-          SoundSystem.Whistle(true, beboo.VoicePitch);
-          CrossSpeakManager.Instance.Output(beboo.Name);
-          beboo.Call(this, new EventArgs());
-        }
-      }
+      if (!MonoUtil.IsKeyDigit(key, out int keyInt) || keyInt <= 0 || !IsKeyPressed(currentKeyboardState, key))
+        continue;
+      if (Map is null || keyInt > Map.Beboos.Count) continue;
+
+      var beboo = Map.Beboos[keyInt - 1];
+      SoundSystem.Whistle(true, beboo.VoicePitch);
+      CrossSpeakManager.Instance.Output(beboo.Name);
+      beboo.Call(this, new EventArgs());
+      break;
     }
     if (IsKeyPressed(currentKeyboardState, Keys.Escape) && !EscapeJustPressed)
     {

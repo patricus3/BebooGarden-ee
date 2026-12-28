@@ -307,6 +307,37 @@ public class Map
       }
     }
   }
+  public static void CheckUnlocks(IGame game, Beboo beboo, Action<string> announce)
+  {
+    if (beboo.Racer || game.Map?.IsRaceMap == true) return;
+
+    var flags = game.Save.Flags;
+    if (beboo.Age >= 3 && !flags.UnlockSnowyMap)
+    {
+      flags.UnlockSnowyMap = true;
+      flags.UnlockEggInShop = true;
+      Snowy.AddItem(new Egg("none"), new(0, 0, 0));
+      game.SoundSystem.System.PlaySound(game.SoundSystem.JingleComplete);
+      announce(BebooText.unlocksnowy);
+    }
+    if (beboo.Happiness >= 8 && !flags.UnlockFluffMap)
+    {
+      flags.UnlockFluffMap = true;
+      Fluff.AddItem(new Egg("none"), new(0, 0, 0));
+      game.SoundSystem.System.PlaySound(game.SoundSystem.JingleComplete);
+      announce(string.Format(BebooText.unlockfluff, beboo.Name));
+    }
+    if (beboo.SwimLevel >= 10 && !flags.UnlockUnderwaterMap)
+    {
+      flags.UnlockPerfectSwimming = true;
+      flags.UnlockUnderwaterMap = true;
+      flags.UnlockEggInShop = true;
+      UnderWater.AddItem(new Egg("blue"), new(0, 0, 0));
+      game.SoundSystem.System.PlaySound(game.SoundSystem.JingleComplete);
+      announce(string.Format(BebooText.unlockswimming, beboo.Name));
+    }
+  }
+
   public bool IsUnlocked()
   {
     return (Preset == MapPreset.garden)

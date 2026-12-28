@@ -34,52 +34,52 @@ public class SaveManager
   private static SaveParameters? LoadJson()
   {
     GamePaths.MigrateLegacyFiles();
-    if (!File.Exists(GamePaths.SaveFile)) return null;
-    string json = File.ReadAllText(GamePaths.SaveFile);
+    string saveFile = GamePaths.SaveFile;
+    if (!File.Exists(saveFile)) return null;
+
+    string json = File.ReadAllText(saveFile);
     try
     {
-      return JsonConvert.DeserializeObject<SaveParameters>(json, Settings);
+      var parameters = JsonConvert.DeserializeObject<SaveParameters>(json, Settings);
+      if (parameters?.Flags is null || parameters.MapInfos is null
+          || !parameters.MapInfos.TryGetValue(GameCore.World.MapPreset.garden, out var garden) || garden is null)
+        throw new JsonSerializationException("The save is empty or is missing its garden data.");
+      return parameters;
     }
     catch (JsonException error)
     {
-      // Anything we can't read, an encrypted save from an older version included, starts over
-      // rather than taking the game down on startup. But it is kept: starting over is a guess
-      // about what the player wants, and overwriting the only copy of their garden on the next
-      // save turns that guess into a certainty.
-      KeepUnreadableSave(error);
-      return null;
-    }
-  }
-
-
-  /// <summary>
-  /// Puts an unreadable save somewhere safe before the game carries on without it.
-  ///
-  /// A save that will not parse is not necessarily a lost one - it was a renamed assembly that
-  /// made this happen, and that was fixable. Whatever the reason, the file is the only copy of
-  /// somebody's garden and the alternative is writing over it within two minutes.
-  /// </summary>
-  private static void KeepUnreadableSave(Exception error)
-  {
-    try
-    {
-      string kept = Path.Combine(
-          GamePaths.DataFolder,
-          $"save-unreadable-{DateTime.Now:yyyyMMdd-HHmmss}.dat");
-      File.Copy(GamePaths.SaveFile, kept, overwrite: false);
+      // Never start a new garden over the only copy of an unreadable save. A failed copy
+      // must stop the load; the original stays in place if there is no room for a backup.
+      string kept = Path.Combine(GamePaths.DataFolder,
+          $"save-unreadable-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.dat");
+      File.Copy(saveFile, kept, overwrite: false);
       File.AppendAllText(GamePaths.CrashLog,
           $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  save could not be read, kept a copy at {kept}"
           + $"{Environment.NewLine}{error}{Environment.NewLine}{Environment.NewLine}");
-    }
-    catch (Exception)
-    {
-      // Nothing useful left to do; the game still starts.
+      return null;
     }
   }
 
   public static void WriteSave(SaveParameters parameters)
   {
     string json = JsonConvert.SerializeObject(parameters, Settings);
-    File.WriteAllText(GamePaths.SaveFile, json);
+    string saveFile = GamePaths.SaveFile;
+    // The autosave tick and Android's pause handler can overlap. Each write owns its temp file.
+    string temp = $"{saveFile}.{Guid.NewGuid():N}.tmp";
+    try
+    {
+      using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+      {
+        using (var writer = new StreamWriter(stream, leaveOpen: true)) writer.Write(json);
+        stream.Flush(flushToDisk: true);
+      }
+
+      if (File.Exists(saveFile)) File.Replace(temp, saveFile, null);
+      else File.Move(temp, saveFile);
+    }
+    finally
+    {
+      File.Delete(temp);
+    }
   }
 }

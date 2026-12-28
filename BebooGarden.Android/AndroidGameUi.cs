@@ -7,6 +7,7 @@ using BebooGarden.GameCore;
 using BebooGarden.GameCore.Pet;
 using BebooGarden.GameCore.Speech;
 using BebooGarden.MiniGames;
+using BebooGarden.Minigame;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -114,6 +115,34 @@ public sealed class AndroidGameUi : IGameUi
       Voice.Current.Say(string.Format(BebooText.race_second, NameAt(second.Item1), second.Item2));
     if (first.Item1 >= 0)
       Voice.Current.Say(string.Format(BebooText.race_first, NameAt(first.Item1), first.Item2));
+
+    // The spoken result has no scene to return the player from the track, unlike Windows.
+    var game = GameHost.Current;
+    if (beboos is not null)
+    {
+      foreach (Beboo beboo in beboos)
+        if (beboo.Racer) beboo.Pause();
+      beboos.Clear();
+    }
+    game.LoadBackedMap();
+    mainBeboo.Position = new(0, 0, 0);
+    mainBeboo.Destination = mainBeboo.Position;
+    game.PlayerPosition = mainBeboo.Position;
+    game.SoundSystem.MovePlayerTo(game.PlayerPosition);
+    game.ChangeMapMusic();
+    if (first.Item1 == 0)
+    {
+      game.GainTicket(raceType == RaceType.Snowy ? 3 : 2);
+      Race.TotalWin++;
+      mainBeboo.Happiness += 2;
+      mainBeboo.Energy -= 1;
+    }
+    else
+    {
+      mainBeboo.Happiness--;
+      mainBeboo.Energy -= 2;
+    }
+    Competition.IsRunning = false;
   }
 
   public void Choose<T>(

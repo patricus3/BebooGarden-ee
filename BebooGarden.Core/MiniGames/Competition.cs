@@ -12,8 +12,28 @@ public static class Competition
 {
   public const int MAXTRIESPERDAY = 5;
 
+  private static DateTime _triesDate = DateTime.Today;
+  private static Dictionary<CompetitionType, int> _todayTries = [];
+
   /// <summary>Tries spent today per contest. Persisted in the save, reset when the day changes.</summary>
-  public static Dictionary<CompetitionType, int> TodayTries { get; set; } = [];
+  public static Dictionary<CompetitionType, int> TodayTries
+  {
+    get
+    {
+      DateTime today = DateTime.Today;
+      if (_triesDate != today)
+      {
+        _triesDate = today;
+        _todayTries = [];
+      }
+      return _todayTries;
+    }
+    set
+    {
+      _triesDate = DateTime.Today;
+      _todayTries = value;
+    }
+  }
 
   /// <summary>True while any contest is running, whichever one it is.</summary>
   public static bool IsRunning { get; set; }

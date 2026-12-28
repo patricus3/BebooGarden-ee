@@ -34,7 +34,7 @@ public partial class Beboo
   private DateTime _lastPetted = DateTime.MinValue;
 
   private int _petCount;
-  private float voicePitch = 1.1f;
+  private float voicePitch;
   private float age = 1;
   public bool BootsSlippedOn { get; set; } = false;
   public bool RubberRingSlippedOn { get; set; } = false;
@@ -79,10 +79,10 @@ public partial class Beboo
     Trait = trait ?? RandomTrait();
     Racer = racer;
     Position = new Vector3(0, 0, 0);
-    Name = name == string.Empty ? "boby" : name;
+    Name = string.IsNullOrEmpty(name) ? "boby" : name;
     BebooType = bebooType;
     VoiceDsp = GameHost.Current.SoundSystem.System.CreateDSPByType(DspType.PitchShift);
-    VoiceDsp.SetParameterFloat(0, voicePitch);
+    VoicePitch = voicePitch;
     SwimLevel = swimLevel;
     bool isSleepingAtStart = !racer && (DateTime.Now.Hour < 8 || DateTime.Now.Hour > 22);
     Sleeping = isSleepingAtStart;
@@ -107,7 +107,6 @@ public partial class Beboo
     //+0.1 every 3mn=1lvl/30mn
     GrowthBehaviour = new(3000 * 60, 3000 * 60, !racer);
     TimeSpan elapsedTime = DateTime.Now - lastPlayed;
-    Happiness = OfflineProgress.HappinessAfter(happiness, elapsedTime);
     Age = age;
     KnowItsName = age > 2;
     switch (age)
@@ -120,11 +119,12 @@ public partial class Beboo
         MaxEnergy = 15;
         MaxHappinness = 15;
         break;
-      case < 4:
+      default:
         MaxEnergy = 20;
         MaxHappinness = 20;
         break;
     }
+    Happiness = OfflineProgress.HappinessAfter(happiness, elapsedTime);
     // Left alone overnight or longer, a beboo has had all the sleep it needs.
     Energy = OfflineProgress.EnergyAfter(energy, MaxEnergy * RESTEDAT, elapsedTime);
     //SpeechRecognizer = new BebooSpeechRecognition(this);

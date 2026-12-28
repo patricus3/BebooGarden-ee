@@ -22,16 +22,6 @@ public partial class Game1
   {
     _spriteBatch = new SpriteBatch(GraphicsDevice);
     Save = SaveManager.LoadSave();
-    if (Save.RaceScores != null) Race.RaceScores = Save.RaceScores;
-    Race.TotalWin = Save.RaceTotalWin;
-    if (Save.LastPlayed.Day == DateTime.Now.Day)
-    {
-      Competition.TodayTries = Save.CompetitionTries ?? [];
-      // Saves written before contests had separate allowances only carry the race's count.
-      if (Competition.TodayTries.Count == 0 && Save.RaceTodayTries > 0)
-        Competition.TodayTries[CompetitionType.Race] = Save.RaceTodayTries;
-    }
-    else Competition.ResetDay();
     Save.Flags.UnlockEggInShop = Save.Flags.UnlockUnderwaterMap || Save.Flags.UnlockSnowyMap || Save.Flags.UnlockEggInShop;
     try
     {

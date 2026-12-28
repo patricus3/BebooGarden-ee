@@ -40,11 +40,10 @@ public static class AutoSave
   /// </summary>
   public static void Now(IGame game)
   {
-    _lastSaved = DateTime.Now;
+    // Wait until the entrant is back in the garden. This also covers Android's pause save.
+    if (game.Map is null || game.Map.IsRaceMap || game.Save is null || game.Save.Flags.NewGame) return;
 
-    // Nothing to write before the world exists, and writing then would save an empty garden over
-    // a real one.
-    if (game.Map is null || game.Save is null || game.Save.Flags.NewGame) return;
+    _lastSaved = DateTime.Now;
 
     try
     {

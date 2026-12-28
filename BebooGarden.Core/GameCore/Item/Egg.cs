@@ -48,7 +48,7 @@ public class Egg : Item
     GameHost.Current.SoundSystem.PlayCinematic(cinematic);
     string name = "";// NewBeboo.Run();
     int swimLevel = (GameHost.Current.Map?.IsInWater(Position ?? new(0, 0, 0)) ?? false) ? 5 : 0;
-    var beboo = new Beboo(name, bebooType, 1, DateTime.MinValue, 3, 3, swimLevel, false, 1 + (GameHost.Current.Random.Next(4) / 10))
+    var beboo = new Beboo(name, bebooType, 1, DateTime.MinValue, 3, 3, swimLevel, false, 1 + (GameHost.Current.Random.Next(4) / 10f))
     {
       Position = this.Position ?? new(0, 0, 0),
       ModCreature = modCreature?.Id,

@@ -2,6 +2,8 @@
 using BebooGarden.GameCore.Item;
 using BebooGarden.GameCore.Pet;
 using BebooGarden.GameCore.World;
+using BebooGarden.MiniGames;
+using BebooGarden.Minigame;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -33,6 +35,17 @@ public static class SaveRestore
   public static void Apply(IGame game)
   {
     if (game.Map is null) return;
+
+    if (game.Save.RaceScores is not null) Race.RaceScores = game.Save.RaceScores;
+    Race.TotalWin = game.Save.RaceTotalWin;
+    if (game.Save.LastPlayed.Date == DateTime.Today)
+    {
+      Competition.TodayTries = game.Save.CompetitionTries ?? [];
+      // Older saves only carry the race's count.
+      if (Competition.TodayTries.Count == 0 && game.Save.RaceTodayTries > 0)
+        Competition.TodayTries[CompetitionType.Race] = game.Save.RaceTodayTries;
+    }
+    else Competition.ResetDay();
 
     // The bag. Windows restored this in its own content loading and Android never did, so anything
     // picked up on a phone went into a bag that was thrown away at the next launch - it looked for
@@ -81,7 +94,8 @@ public static class SaveRestore
           ? info.Items
           : [];
 
-      if (info is not null) RestoreBeboos(game, map, info);
+      // Old saves could contain a second copy of a garden beboo on a competition map.
+      if (info is not null && !map.IsRaceMap) RestoreBeboos(game, map, info);
 
       if (map != game.Map)
       {
@@ -95,10 +109,6 @@ public static class SaveRestore
   {
     foreach (BebooInfo saved in info.BebooInfos)
     {
-      // "bob" and "boby" are the placeholder names an unnamed beboo carries; they are not real
-      // beboos and bringing them back would fill the garden with them.
-      if (saved.Name is "bob" or "boby") continue;
-
       BebooType type = saved.BebooType != BebooType.Base
           ? saved.BebooType
           : game.Random.Next(2) == 1 && game.Save.FavoredColor != "none"

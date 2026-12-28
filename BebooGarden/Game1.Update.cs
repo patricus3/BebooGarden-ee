@@ -1,5 +1,4 @@
-﻿using BebooGarden.Content;
-using BebooGarden.GameCore.Item;
+﻿using BebooGarden.GameCore.Item;
 using BebooGarden.GameCore.Pet;
 using BebooGarden.GameCore.World;
 using BebooGarden.MiniGames;
@@ -32,7 +31,7 @@ public partial class Game1
     BeginGardenIfNeeded();
     _desktop.UpdateInput();
     CloseMenuIfNeeded();
-    foreach (GameCore.Pet.Beboo beboo in Map?.Beboos)
+    foreach (Beboo beboo in Map?.Beboos.ToList() ?? [])
     {
       beboo.Update();
       if (Map.IsLullabyPlaying) beboo.GoAsleep();
@@ -43,33 +42,11 @@ public partial class Game1
         Save.Flags.VoiceRecoPopupPrinted = true;
         beboo.KnowItsName = true;
       }
-      else if (beboo.Age >= 3 && !Save.Flags.UnlockSnowyMap)
+      Map.CheckUnlocks(this, beboo, text =>
       {
-        Save.Flags.UnlockSnowyMap = true;
-        SoundSystem.System.PlaySound(SoundSystem.JingleComplete);
-        _talkDialog = new TalkDialog(BebooText.unlocksnowy);
-        _talkDialog?.Show();
-        Map.Snowy.AddItem(new Egg("none"), new(0, 0, 0));
-        Save.Flags.UnlockEggInShop = true;
-      }
-      if (beboo.Happiness >= 8 && !Save.Flags.UnlockFluffMap)
-      {
-        Save.Flags.UnlockFluffMap = true;
-        SoundSystem.System.PlaySound(SoundSystem.JingleComplete);
-        _talkDialog = new TalkDialog(String.Format(BebooText.unlockfluff, beboo.Name));
-        _talkDialog?.Show();
-        // A second beboo, on the house, for anyone who gets one happy enough to earn the trip.
-        Map.Fluff.AddItem(new Egg("none"), new(0, 0, 0));
-      }
-      if (beboo.SwimLevel >= 10 && !Save.Flags.UnlockPerfectSwimming)
-      {
-        Save.Flags.UnlockPerfectSwimming = true;
-        SoundSystem.System.PlaySound(SoundSystem.JingleComplete);
-        _talkDialog = new TalkDialog(String.Format(BebooText.unlockswimming, beboo.Name));
-        _talkDialog?.Show();
-        Save.Flags.UnlockUnderwaterMap = true;
-        Map.UnderWater.AddItem(new Egg("blue"), new(0, 0, 0));
-      }
+        _talkDialog = new TalkDialog(text);
+        _talkDialog.Show();
+      });
     }
     foreach (var map in Map.Maps.Values.ToList())
     {

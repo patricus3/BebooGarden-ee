@@ -123,6 +123,7 @@ public sealed class AndroidGame : IGame
       beboo.Update();
       if (Map.IsLullabyPlaying) beboo.GoAsleep();
       else if (Map.IsDansePlaying) beboo.WakeUp();
+      Map.CheckUnlocks(this, beboo, text => Voice.Current.Say(text));
     }
 
     Map.Update();
