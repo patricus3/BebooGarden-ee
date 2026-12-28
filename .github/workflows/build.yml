@@ -1,0 +1,212 @@
+# Builds Beboo Garden for Windows and Android, and on a v* tag prepares a DRAFT release.
+# See .github/CI.md for the secrets that turn on the signed APK.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version check
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        run: |
+          set -euo pipefail
+          get() { sed -n "s#.*<$1>\(.*\)</$1>.*#\1#p" "$2"; }
+          game=$(get InformationalVersion BebooGarden/BebooGarden.csproj)
+          core=$(get InformationalVersion BebooGarden.Core/BebooGarden.Core.csproj)
+          droid=$(get ApplicationDisplayVersion BebooGarden.Android/BebooGarden.Android.csproj)
+          iss=$(sed -n 's/^#define AppVersion "\(.*\)".*/\1/p' installer/BebooGarden.iss)
+          echo "game=$game core=$core android=$droid installer=$iss"
+          [ -n "$game" ] && [ "$game" = "$core" ] && [ "$game" = "$droid" ] && [ "$game" = "$iss" ] \
+            || { echo "::error::Version numbers disagree"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$game" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $game"; exit 1
+          fi
+          echo "version=$game" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    name: Windows installer
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      # The sounds are about half a gigabyte of Git LFS. Cache them so LFS bandwidth is not spent on every run.
+      - name: List LFS objects
+        shell: bash
+        run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-assets-id
+      - uses: actions/cache@v6
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          enableCrossOsArchive: true
+      - name: Fetch LFS assets
+        shell: bash
+        run: git lfs pull
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Make sure Inno Setup 6 is installed
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      # "echo N" answers the script's offer to install the Android SDK. Android has its own job.
+      - name: build_all.bat clean
+        shell: cmd
+        run: echo N| call build_all.bat clean
+
+      # build_all.bat only warns and carries on when Inno Setup is missing, so check the result.
+      - name: Check the installer exists
+        shell: pwsh
+        run: |
+          $setup = "dist\BebooGarden-EnhancedEdition-v$env:VERSION-setup.exe"
+          if (-not (Test-Path $setup)) { Write-Host "::error::$setup was not built"; exit 1 }
+          Get-Item $setup | Format-List Name, Length
+          Get-FileHash $setup
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-installer
+          path: dist/BebooGarden-EnhancedEdition-v*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+
+  android:
+    name: Android
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      # A signed APK needs all of these. Without them the job only checks that the code compiles.
+      CAN_PACKAGE: ${{ secrets.FMOD_ANDROID_URL != '' && secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install the Android workload and SDK parts
+        run: |
+          dotnet workload install android
+          dotnet build BebooGarden.Android/BebooGarden.Android.csproj -t:InstallAndroidDependencies \
+            -f net10.0-android -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" \
+            -p:AcceptAndroidSDKLicenses=True
+
+      - name: Compile check (no APK is kept)
+        if: env.CAN_PACKAGE != 'true'
+        run: |
+          echo "::notice::No signed APK: FMOD or signing secrets are not set. Compiling only. See .github/CI.md"
+          dotnet build BebooGarden.Android/BebooGarden.Android.csproj -c Release -f net10.0-android \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
+
+      - name: Fetch the sounds
+        if: env.CAN_PACKAGE == 'true'
+        run: git lfs pull
+
+      - name: Unpack FMOD for Android
+        if: env.CAN_PACKAGE == 'true'
+        env:
+          FMOD_ANDROID_URL: ${{ secrets.FMOD_ANDROID_URL }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "$FMOD_ANDROID_URL" -o "$RUNNER_TEMP/fmod-archive"
+          mkdir "$RUNNER_TEMP/fmod"
+          if unzip -tq "$RUNNER_TEMP/fmod-archive" >/dev/null 2>&1; then
+            unzip -q "$RUNNER_TEMP/fmod-archive" -d "$RUNNER_TEMP/fmod"
+          else
+            tar -xzf "$RUNNER_TEMP/fmod-archive" -C "$RUNNER_TEMP/fmod"
+          fi
+          lib=BebooGarden.Android/lib/android
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            so=$(find "$RUNNER_TEMP/fmod" -path "*/$abi/libfmod.so" -print -quit)
+            [ -n "$so" ] || { echo "::error::No libfmod.so for $abi in the FMOD archive"; exit 1; }
+            mkdir -p "$lib/$abi" && cp "$so" "$lib/$abi/libfmod.so"
+          done
+          jar=$(find "$RUNNER_TEMP/fmod" -name fmod.jar -print -quit)
+          [ -n "$jar" ] || { echo "::error::No fmod.jar in the FMOD archive"; exit 1; }
+          cp "$jar" "$lib/fmod.jar"
+
+      - name: Build the signed APK
+        if: env.CAN_PACKAGE == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          dotnet publish BebooGarden.Android/BebooGarden.Android.csproj -c Release -f net10.0-android \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" \
+            -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.keystore" \
+            -p:AndroidSigningKeyAlias="$KEY_ALIAS" \
+            -p:AndroidSigningStorePass=env:STORE_PASS \
+            -p:AndroidSigningKeyPass=env:KEY_PASS \
+            -o dist/android
+          apk="dist/BebooGarden-EnhancedEdition-v$VERSION.apk"
+          cp dist/android/*-Signed.apk "$apk"
+          # Compare this fingerprint with the previous release's APK: it must match for in-place updates.
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "$apk"
+
+      - uses: actions/upload-artifact@v7
+        if: env.CAN_PACKAGE == 'true'
+        with:
+          name: android-apk
+          path: dist/BebooGarden-EnhancedEdition-v*.apk
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    name: Draft release
+    if: github.ref_type == 'tag'
+    needs: [version, desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+      # Never publishes and never touches a published release: review the draft, then press Publish.
+      - name: Create or update the draft
+        run: |
+          set -euo pipefail
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            [ "$draft" = true ] || { echo "::error::$TAG is already published; not changing it"; exit 1; }
+          else
+            if [ -f "release-notes/$TAG.md" ]; then notes=(--notes-file "release-notes/$TAG.md"); else notes=(--generate-notes); fi
+            gh release create "$TAG" --draft --verify-tag --title "Beboo Garden: Enhanced Edition $TAG" "${notes[@]}"
+          fi
+          gh release upload "$TAG" artifacts/* --clobber
