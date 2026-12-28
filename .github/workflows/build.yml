@@ -42,7 +42,8 @@ jobs:
     needs: version
     runs-on: windows-latest
     env:
-      VERSION: ${{ needs.version.outputs.version }}
+      # Not named VERSION: MSBuild reads environment variables as properties, and "3.0b4" is not a valid $(Version).
+      BEBOO_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -87,7 +88,7 @@ jobs:
       - name: Check the installer exists
         shell: pwsh
         run: |
-          $setup = "dist\BebooGarden-EnhancedEdition-v$env:VERSION-setup.exe"
+          $setup = "dist\BebooGarden-EnhancedEdition-v$env:BEBOO_VERSION-setup.exe"
           if (-not (Test-Path $setup)) { Write-Host "::error::$setup was not built"; exit 1 }
           Get-Item $setup | Format-List Name, Length
           Get-FileHash $setup
@@ -104,7 +105,8 @@ jobs:
     needs: version
     runs-on: ubuntu-latest
     env:
-      VERSION: ${{ needs.version.outputs.version }}
+      # Not named VERSION: MSBuild reads environment variables as properties, and "3.0b4" is not a valid $(Version).
+      BEBOO_VERSION: ${{ needs.version.outputs.version }}
       # A signed APK needs all of these. Without them the job only checks that the code compiles.
       CAN_PACKAGE: ${{ secrets.FMOD_ANDROID_URL != '' && secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
@@ -182,7 +184,7 @@ jobs:
             -p:AndroidSigningStorePass=env:STORE_PASS \
             -p:AndroidSigningKeyPass=env:KEY_PASS \
             -o dist/android
-          apk="dist/BebooGarden-EnhancedEdition-v$VERSION.apk"
+          apk="dist/BebooGarden-EnhancedEdition-v$BEBOO_VERSION.apk"
           cp dist/android/*-Signed.apk "$apk"
           # Compare this fingerprint with the previous release's APK: it must match for in-place updates.
           "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "$apk"
