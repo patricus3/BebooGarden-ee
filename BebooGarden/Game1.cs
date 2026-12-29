@@ -52,6 +52,7 @@ public partial class Game1 : Game, GameCore.IGame
       return;
     }
     WriteSave();
+    SoundSystem.Close();
     CrossSpeakManager.Instance.Close();
   }
 

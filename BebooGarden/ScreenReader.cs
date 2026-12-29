@@ -33,8 +33,6 @@ internal class ScreenReader
     //var accessibilityAssembliesDir = Path.Combine("%appdata%", "XIVLauncher", "installedPlugins", name, version);
     string accessibilityAssembliesDir = Path.Combine("lib", "screen-reader-libs", "windows");
     path += $";{accessibilityAssembliesDir}";
-    string fmodAssembliesDir = Path.Combine("lib");
-    path += $";{fmodAssembliesDir}";
     Environment.SetEnvironmentVariable("PATH", path, EnvironmentVariableTarget.Process);
     CrossSpeakManager.Instance.PreferSAPI(CrossSpeakManager.Instance.DetectScreenReader() == "");
     CrossSpeakManager.Instance.TrySAPI(true);

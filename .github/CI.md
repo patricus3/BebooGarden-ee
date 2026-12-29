@@ -3,7 +3,7 @@
 `.github/workflows/build.yml` runs on pushes and pull requests to `main`, on `v*` tags and by hand.
 
 - **Windows installer**: `build_all.bat clean` with .NET 11 and Inno Setup 6. The installer is kept as the `windows-installer` artifact.
-- **Android**: compiles the Android project. A signed APK is built only when the secrets below are set.
+- **Android**: builds on .NET 11 (CoreCLR), checks that the APK contains OpenAL Soft for arm64-v8a and x86_64, and keeps a release-signed APK only when the secrets below are set. No separate audio SDK is needed.
 - **Draft release**: on a `v*` tag, creates a draft release with the files attached. Publishing is manual. Notes come from `release-notes/<tag>.md` when present.
 
 ## Turning on the APK
@@ -16,7 +16,6 @@ Add these under Settings, Secrets and variables, Actions:
 | `ANDROID_KEY_ALIAS` | Key alias (`androiddebugkey` for the debug keystore). |
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password (`android` for the debug keystore). |
 | `ANDROID_KEY_PASSWORD` | Key password (`android` for the debug keystore). |
-| `FMOD_ANDROID_URL` | A private direct-download link to the FMOD Engine Android archive, version 2.03.14. FMOD does not allow redistributing it, so do not put it in this repository or in a public release. |
 
 PowerShell, to get the base64 value onto the clipboard:
 
@@ -25,3 +24,13 @@ PowerShell, to get the base64 value onto the clipboard:
 ```
 
 Then run the workflow again. A new keystore would stop the APK from updating existing installs.
+
+## Local audio smoke test
+
+On Linux, from the repository root after `git lfs pull`:
+
+```sh
+ALSOFT_DRIVERS=null dotnet run --project tools/AudioSmoke -c Release -- BebooGarden/Content --all
+```
+
+On Windows, set `$env:ALSOFT_DRIVERS = "null"` and run the same `dotnet` command. This checks the mixer and decoders, not what the audio sounds like on real hardware.

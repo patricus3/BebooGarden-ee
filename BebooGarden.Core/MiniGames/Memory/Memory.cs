@@ -68,10 +68,6 @@ public class Memory : IMiniGame
 
   public void Update(IInputFrame input)
   {
-    // The minigame has an FMOD system of its own, separate from the game's, and nothing was ever
-    // updating it. Its channels therefore never reported themselves finished, which is what left
-    // the sound tasks waiting forever.
-    SoundSystem.System.Update();
     _level?.Update(input);
     if ((_level?.Ended??false) && (_level?.Win ?? false))
     {

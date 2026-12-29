@@ -40,8 +40,6 @@ public partial class Game1
     // sweeping every egg off the map at the end hid it.
     LastPressedKeyTime = DateTime.Now;
     // The bag and the basket are restored with the rest of the save; see Save.SaveRestore.
-    MediaPlayer.Volume = 0.3f;
-    SoundEffect.MasterVolume = 1f;
     MyraEnvironment.Game = this;
     _desktop = new Desktop
     {

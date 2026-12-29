@@ -22,7 +22,10 @@ public class SoundSystem
   /// <summary>Where the sounds are. See <see cref="GamePaths.ContentRoot"/>.</summary>
   public static string CONTENTFOLDER => GamePaths.ContentRoot;
   public const string BEBOOSOUNDSFOLDER = "sounds/beboo/";
-  private static Timer? _ambiTimer;
+  private readonly Timer _ambiTimer;
+  private readonly object _ambiGate = new();
+  private bool _ambiEnabled, _closed;
+  private Sound _grassAmbience;
   private readonly List<Task> Tasks = new();
   public Vector3 Up = new(0, 0, 1), Forward = new(0, 1, 0);
 
@@ -41,7 +44,7 @@ public class SoundSystem
     Volume = initialVolume;
     //Set the distance Units (Meters/Feet etc)
     System.Set3DListenerAttributes(0, new Vector3(0, 0, 0), default, Forward, Up);
-    _ambiTimer = new Timer(2000);
+    _ambiTimer = new Timer(2000) { AutoReset = false };
     _ambiTimer.Elapsed += onAmbiTimer;
   }
 
@@ -236,7 +239,7 @@ public class SoundSystem
       }
       catch (Exception)
       {
-        // Not something FMOD can read. Skip the file, keep the rest of the voice.
+        // Not something the audio engine can read. Skip the file, keep the rest of the voice.
       }
     }
     return sounds;
@@ -252,7 +255,8 @@ public class SoundSystem
     CityMusicStream = System.CreateStream(CONTENTFOLDER + "music/city.mp3", Mode.Loop_Normal);
     FluffMusicStream = System.CreateStream(CONTENTFOLDER + "music/Hero.mp3", Mode.Loop_Normal);
     LoadRace();
-    SeagullStream = System.CreateStream(CONTENTFOLDER + "sounds/beach/seagull.wav", Mode.Loop_Normal);
+    // Scheduled as individual calls, not permanent loops that accumulate on the beach.
+    SeagullStream = System.CreateStream(CONTENTFOLDER + "sounds/beach/seagull.wav");
     LagoonWaterSound = System.CreateStream(CONTENTFOLDER + "sounds/WaterCalmWide.wav",
         Mode.Loop_Normal | Mode._3D | Mode._3D_InverseTaperedRolloff);
     SeaWaterSound = System.CreateStream(CONTENTFOLDER + "sounds/beach/waves_2.mp3",
@@ -326,9 +330,7 @@ public class SoundSystem
     UnderWaterSound = System.CreateSound(CONTENTFOLDER + "sounds/underwater_ambience.ogg",
         Mode.Loop_Normal | Mode.Unique);
     LoadMenuSounds();
-    Reverb3D reverb = System.CreateReverb3D();
     System.SetReverbProperties(1, Preset.Off);
-    reverb.Set3DAttributes(new Vector3(0, 0, 0), 0f, 500f);
   }
 
   private void LoadHatchCinematics()
@@ -397,7 +399,7 @@ public class SoundSystem
     {
       foreach (var wp in map.WaterPoints)
       {
-        Channel waterChannel = System.PlaySound(LagoonWaterSound, paused: true)!;
+        Channel waterChannel;
         switch (wp.Preset)
         {
           case WaterPreset.Lagoon:
@@ -414,6 +416,8 @@ public class SoundSystem
             waterChannel.Set3DMinMaxDistance(0f, 100f);
             waterChannel.Volume = 0.5f;
             break;
+          default:
+            continue;
         }
         waterChannel.Set3DMinMaxDistance(30f, 35f);
         waterChannel.Paused = false;
@@ -437,28 +441,33 @@ public class SoundSystem
       treeChannel.Set3DConeOrientation(new Vector3(1, 0, 0));
       treeChannel.Volume = 0.2f;
       treeChannel.Paused = false;
+      foreach (Channel previous in map.TreesAndAmbientChannels) previous.Stop();
       map.TreesAndAmbientChannels.Clear();
       map.TreesAndAmbientChannels.Add(treeChannel);
     }
+    map.BackgroundChannel?.Stop();
     switch (map.Preset)
     {
       case MapPreset.garden:
-        Sound sound = System.CreateStream(CONTENTFOLDER + "sounds/Grass_Shake.wav");
-        map.BackgroundChannel = System.PlaySound(sound, paused: false)!;
+        if (!_grassAmbience.HasHandle)
+          _grassAmbience = System.CreateStream(CONTENTFOLDER + "sounds/Grass_Shake.wav", Mode.Loop_Normal);
+        map.BackgroundChannel = System.PlaySound(_grassAmbience, paused: true)!;
         map.BackgroundChannel.SetLoopPoints(TimeUnit.MS, 678, TimeUnit.MS, 6007);
         map.BackgroundChannel.Volume = 0.5f;
+        map.BackgroundChannel.Paused = false;
         LoadAmbiSounds();
         break;
       case MapPreset.snowy:
         map.BackgroundChannel = System.PlaySound(ColdWindSound, paused: false)!;
         map.BackgroundChannel.Volume = 1f;
-        _ambiTimer?.Enabled = false;
+        DisableAmbiTimer();
         break;
       case MapPreset.underwater:
-        map.BackgroundChannel = System.PlaySound(UnderWaterSound, paused: false)!;
+        map.BackgroundChannel = System.PlaySound(UnderWaterSound, paused: true)!;
         map.BackgroundChannel.SetLoopPoints(TimeUnit.PCM, 85488, TimeUnit.PCM, 1265135);
         map.BackgroundChannel.Volume = 0.5f;
-        _ambiTimer?.Enabled = false;
+        map.BackgroundChannel.Paused = false;
+        DisableAmbiTimer();
         break;
     }
     foreach (GameCore.Item.Item item in map.Items) item.Unpause();
@@ -470,26 +479,26 @@ public class SoundSystem
   {
     string? birds = ContentPath.ResolveDirectory(CONTENTFOLDER + "sounds/birds/");
     string[] files = birds is null ? [] : Directory.GetFiles(birds, "*.*");
-    foreach (string file in files)
-    {
-      Sound sound = System.CreateSound(file, Mode._3D | Mode._3D_LinearSquareRolloff);
-      AmbiSounds.Add(sound);
-    }
+    if (AmbiSounds.Count == 0)
+      foreach (string file in files)
+        AmbiSounds.Add(System.CreateSound(file, Mode._3D | Mode._3D_LinearSquareRolloff));
 
-    if (_ambiTimer != null) _ambiTimer.Enabled = true;
+    EnableAmbiTimer();
   }
 
   private void onAmbiTimer(object? sender, ElapsedEventArgs e)
   {
-    Sound sound = AmbiSounds[GameHost.Current.Random.Next(AmbiSounds.Count())];
-    Channel channel = System.PlaySound(sound, paused: false)!;
-    channel.Set3DAttributes(new Vector3(GameHost.Current.Random.Next(-20, 20), GameHost.Current.Random.Next(-20, 20), 5f), default, default);
-    channel.Set3DMinMaxDistance(0, 35);
-    bool enabled = _ambiTimer.Enabled;
-    _ambiTimer?.Dispose();
-    _ambiTimer = new Timer(GameHost.Current.Random.Next(4000, 8000));
-    _ambiTimer.Elapsed += onAmbiTimer;
-    _ambiTimer.Enabled = enabled;
+    lock (_ambiGate)
+    {
+      if (_closed || !_ambiEnabled || AmbiSounds.Count == 0) return;
+      Sound sound = AmbiSounds[GameHost.Current.Random.Next(AmbiSounds.Count)];
+      Channel channel = System.PlaySound(sound, paused: true);
+      channel.Set3DAttributes(new Vector3(GameHost.Current.Random.Next(-20, 20), GameHost.Current.Random.Next(-20, 20), 5f), default);
+      channel.Set3DMinMaxDistance(0, 35);
+      channel.Paused = false;
+      _ambiTimer.Interval = GameHost.Current.Random.Next(4000, 8000);
+      _ambiTimer.Start();
+    }
   }
 
   public void PlayQueue(Sound sound, bool queued = true)
@@ -501,6 +510,7 @@ public class SoundSystem
         do
         {
           System.GetChannelsPlaying(out _, out real);
+          if (real > 2) Thread.Sleep(5);
         } while (real > 2);
 
         Channel? channel = System.PlaySound(sound, paused: false);
@@ -613,7 +623,6 @@ public class SoundSystem
     channel.Set3DAttributes(position + new Vector3(0, 0, -2), default, default);
     channel.Volume += (float)volumeModifier;
     channel.Pitch = pitch;
-    //if (pitchDsp != null) channel.AddDSP(0, pitchDsp.Value);
     channel.Paused = false;
     return channel;
   }
@@ -650,30 +659,47 @@ public class SoundSystem
     try { Music?.Stop(); }
     catch (FmodException) { }
     _musicTrackVolume = volume;
-    Music = System.PlaySound(music, paused: false)!;
+    Music = System.PlaySound(music, paused: true)!;
     if (endLoop != 0) Music?.SetLoopPoints(timeUnit, startLoop, timeUnit, endLoop);
     // The track's own volume, scaled by the player's setting, and muted if that is where they left
     // it. Carrying both across the transition is what makes the music keys stick between maps.
     ApplyMusicVolume();
-    if (Music != null) Music.Mute = _musicMuted;
+    Music.Mute = _musicMuted;
+    Music.Paused = false;
   }
 
   public Channel PlaySoundAtPosition(List<Sound> sounds, Vector3 position, float volumeModifier = 0, float pitch = 1)
   {
     Sound sound = sounds[GameHost.Current.Random.Next(sounds.Count())];
     Channel channel = PlaySoundAtPosition(sound, position, 0, pitch);
-    //if (pitchDsp != null) channel.AddDSP(0, pitchDsp.Value);
     channel.Volume += volumeModifier;
     return channel;
   }
 
-  public void DisableAmbiTimer() => _ambiTimer.Stop();
-  public void EnableAmbiTimer() => _ambiTimer.Start();
+  public void DisableAmbiTimer()
+  {
+    lock (_ambiGate)
+    {
+      if (_closed) return;
+      _ambiEnabled = false;
+      _ambiTimer.Stop();
+    }
+  }
+
+  public void EnableAmbiTimer()
+  {
+    lock (_ambiGate)
+    {
+      if (_closed || AmbiSounds.Count == 0) return;
+      _ambiEnabled = true;
+      _ambiTimer.Start();
+    }
+  }
 
   /// <summary>
   /// Stops or resumes every sound the game is making, in one go.
   ///
-  /// Pausing the world is not enough to go quiet. FMOD mixes on a thread of its own, so a channel
+  /// Pausing the world is not enough to go quiet. OpenAL mixes on a thread of its own, so a channel
   /// that has already started keeps playing whether or not anything is still calling Update - which
   /// is why locking the screen left the music going. The master channel group is the one switch
   /// that covers music, ambience, voices and everything else at once.
@@ -688,7 +714,12 @@ public class SoundSystem
   {
     try
     {
-      _ambiTimer?.Stop();
+      lock (_ambiGate)
+      {
+        if (_closed) return;
+        _closed = true;
+        _ambiTimer.Dispose();
+      }
       SetAllPaused(true);
       System.Close();
     }
@@ -728,9 +759,10 @@ public class SoundSystem
   public void Unpause(Map map)
   {
     map.Paused = false;
-    System.SetReverbProperties(1, Preset.Off);
+    System.SetReverbProperties(1, map.ReverbPreset);
     try
     {
+      map.TreesAndAmbientChannels.RemoveAll(channel => !channel.IsPlaying);
       foreach (Channel channel in map.TreesAndAmbientChannels) channel.Paused = false;
       foreach (var wp in map.WaterPoints)
         wp.Channel?.Paused = false;
@@ -749,9 +781,7 @@ public class SoundSystem
     //GameHost.Current.GameWindow?.DisableInput();
     if (Music != null) Music.Paused = pauseMusic;
     Channel channel = System.PlaySound(sound)!;
-    while (channel.IsPlaying)
-    {
-    }
+    while (channel.IsPlaying) Thread.Sleep(5);
 
     if (Music != null) Music.Paused = false;
     //GameHost.Current.GameWindow?.EnableInput();
@@ -763,8 +793,9 @@ public class SoundSystem
   }
   public void PlayNWelcomeMusic()
   {
-    WelcomeMusicStream = System.CreateStream(CONTENTFOLDER + "music/welcome.mp3", Mode.Loop_Normal);
-    MusicTransition(WelcomeMusicStream, 2734439, 9096639, TimeUnit.MS, 0.3f);
+    if (!WelcomeMusicStream.HasHandle)
+      WelcomeMusicStream = System.CreateStream(CONTENTFOLDER + "music/welcome.mp3", Mode.Loop_Normal);
+    MusicTransition(WelcomeMusicStream, 2734439, 9096639, TimeUnit.PCM, 0.3f);
   }
   public void PlayNeutralMusic()
   {
@@ -776,11 +807,11 @@ public class SoundSystem
   }
   public void PlayBeachMusic()
   {
-    MusicTransition(BeachMusicStream, 3556910, 7437331, TimeUnit.MS);
+    MusicTransition(BeachMusicStream, 3556910, 7437331, TimeUnit.PCM);
   }
   public void PlayCityMusic()
   {
-    MusicTransition(CityMusicStream, 1500166, 10572175, TimeUnit.MS);
+    MusicTransition(CityMusicStream, 1500166, 10572175, TimeUnit.PCM);
   }
   public void PlayFluffMusic()
   {

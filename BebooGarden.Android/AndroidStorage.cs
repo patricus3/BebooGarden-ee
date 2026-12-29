@@ -9,10 +9,10 @@ using System.Linq;
 namespace BebooGarden.Droid;
 
 /// <summary>
-/// Decides where everything lives on a phone and puts the shipped content somewhere FMOD can open
+/// Decides where everything lives on a phone and puts the shipped content somewhere the audio engine can open
 /// it.
 ///
-/// FMOD opens sounds as files by path. Android assets are not files - they sit inside the apk and
+/// The audio engine opens sounds as files by path. Android assets are not files - they sit inside the apk and
 /// are only reachable through AssetManager - so the ~470 MB of audio is unpacked once, on first
 /// run, into the app's own storage, and <see cref="GamePaths.ContentRoot"/> is pointed at it.
 /// </summary>

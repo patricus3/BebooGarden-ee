@@ -89,8 +89,9 @@ public class SoundSystem
   {
     Sound sound;
     sound = System.CreateStream(CONTENTFOLDER + "music/OTOATE.wav", Mode.Loop_Normal);
-    Channel channel = System.PlaySound(sound, paused: false);
+    Channel channel = System.PlaySound(sound, paused: true);
     channel.SetLoopPoints(TimeUnit.MS, 5201, TimeUnit.MS, sound.GetLength(TimeUnit.MS) - 1);
+    channel.Paused = false;
     Musics.Add(channel);
     JingleCaseWin = System.CreateSound(CONTENTFOLDER + "music/Jingle_SLVSTAR1.mp3");
     JingleCaseLose = System.CreateSound(CONTENTFOLDER + "music/Jingle_DROPSTAR.mp3");

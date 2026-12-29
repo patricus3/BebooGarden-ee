@@ -67,6 +67,12 @@ jobs:
           global-json-file: global.json
       - run: dotnet --version
 
+      - name: Smoke-test OpenAL and shipped audio
+        shell: pwsh
+        env:
+          ALSOFT_DRIVERS: 'null'
+        run: dotnet run --project tools/AudioSmoke -c Release -- BebooGarden/Content --all
+
       - name: Make sure Inno Setup 6 is installed
         shell: pwsh
         run: |
@@ -74,10 +80,11 @@ jobs:
             choco install innosetup -y --no-progress
           }
 
-      # "echo N" answers the script's offer to install the Android SDK. Android has its own job.
       - name: build_all.bat clean
         shell: cmd
-        run: echo N| call build_all.bat clean
+        env:
+          BEBOO_SKIP_ANDROID: 1
+        run: call build_all.bat clean
 
       # build_all.bat only warns and carries on when Inno Setup is missing, so check the result.
       - name: Check the installer exists
@@ -103,7 +110,7 @@ jobs:
       # Not named VERSION: MSBuild reads environment variables as properties, and "3.0b4" is not a valid $(Version).
       BEBOO_VERSION: ${{ needs.version.outputs.version }}
       # A signed APK needs all of these. Without them the job only checks that the code compiles.
-      CAN_PACKAGE: ${{ secrets.FMOD_ANDROID_URL != '' && secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+      CAN_PACKAGE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -125,36 +132,14 @@ jobs:
       - name: Compile check (no APK is kept)
         if: env.CAN_PACKAGE != 'true'
         run: |
-          echo "::notice::No signed APK: FMOD or signing secrets are not set. Compiling only. See .github/CI.md"
+          echo "::notice::No signed APK: Signing secrets are not set. Compiling only. See .github/CI.md"
           dotnet build BebooGarden.Android/BebooGarden.Android.csproj -c Release -f net11.0-android \
-            -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
+            -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AndroidPackageFormats=apk
+          python3 tools/check_android_audio.py BebooGarden.Android/bin/Release/net11.0-android/*-Signed.apk
 
       - name: Fetch the sounds
         if: env.CAN_PACKAGE == 'true'
         run: git lfs pull
-
-      - name: Unpack FMOD for Android
-        if: env.CAN_PACKAGE == 'true'
-        env:
-          FMOD_ANDROID_URL: ${{ secrets.FMOD_ANDROID_URL }}
-        run: |
-          set -euo pipefail
-          curl -fsSL "$FMOD_ANDROID_URL" -o "$RUNNER_TEMP/fmod-archive"
-          mkdir "$RUNNER_TEMP/fmod"
-          if unzip -tq "$RUNNER_TEMP/fmod-archive" >/dev/null 2>&1; then
-            unzip -q "$RUNNER_TEMP/fmod-archive" -d "$RUNNER_TEMP/fmod"
-          else
-            tar -xzf "$RUNNER_TEMP/fmod-archive" -C "$RUNNER_TEMP/fmod"
-          fi
-          lib=BebooGarden.Android/lib/android
-          for abi in arm64-v8a armeabi-v7a x86_64; do
-            so=$(find "$RUNNER_TEMP/fmod" -path "*/$abi/libfmod.so" -print -quit)
-            [ -n "$so" ] || { echo "::error::No libfmod.so for $abi in the FMOD archive"; exit 1; }
-            mkdir -p "$lib/$abi" && cp "$so" "$lib/$abi/libfmod.so"
-          done
-          jar=$(find "$RUNNER_TEMP/fmod" -name fmod.jar -print -quit)
-          [ -n "$jar" ] || { echo "::error::No fmod.jar in the FMOD archive"; exit 1; }
-          cp "$jar" "$lib/fmod.jar"
 
       - name: Build the signed APK
         if: env.CAN_PACKAGE == 'true'
@@ -176,6 +161,7 @@ jobs:
             -o dist/android
           apk="dist/BebooGarden-EnhancedEdition-v$BEBOO_VERSION.apk"
           cp dist/android/*-Signed.apk "$apk"
+          python3 tools/check_android_audio.py "$apk"
           # Compare this fingerprint with the previous release's APK: it must match for in-place updates.
           "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "$apk"
 

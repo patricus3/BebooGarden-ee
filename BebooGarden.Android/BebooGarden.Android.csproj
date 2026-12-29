@@ -6,9 +6,7 @@
 	  activity and its lifecycle, the system text-to-speech engine, touch instead of a keyboard,
 	  notifications, audio focus, and unpacking the shipped sounds out of the package.
 
-	  FMOD is not one of those. Its C# bindings are plain P/Invoke against "fmod", which Android
-	  resolves to libfmod.so out of the apk's own native library directory, so the same
-	  SoundSystem serves both platforms with nothing to configure here.
+	  OpenAL Soft comes from the shared project's native NuGet assets.
 	-->
 
 	<PropertyGroup>
@@ -30,8 +28,7 @@
 		<PublishTrimmed>false</PublishTrimmed>
 		<!--
 		  Marshal methods generate the JNI registrations ahead of time, and twice now they have
-		  silently failed to cover a type: once when fmod.jar was added as a bound library, and
-		  again on adding a second View subclass. Both times every launch died with
+		  silently failed to cover a View subclass. On launch the app died with
 
 		    UnsatisfiedLinkError: No implementation found for MainActivity.n_onCreate
 
@@ -48,30 +45,6 @@
 		<ProjectReference Include="..\BebooGarden.ModApi\BebooGarden.ModApi.csproj" />
 	</ItemGroup>
 
-	<!--
-	  FMOD's Android side, fetched by download_deps.bat rather than committed - the licence does
-	  not allow redistributing it. It comes in two halves, and it took a crash on a real phone to
-	  find that out:
-
-	    lib/<abi>/libfmod.so   the engine. Needs no item group: the Android SDK already globs
-	                          lib/<abi>/*.so into AndroidNativeLibrary, and listing them again
-	                          only earns XA4301 for every file.
-
-	    lib/android/fmod.jar  org.fmod.FMOD, which must be handed the Context before any system
-	                          can be created - that is how FMOD reaches the audio device and the
-	                          asset manager. Without it System_Create returns ERR_INTERNAL and
-	                          says nothing else. Bind=false on purpose: generating a C# binding
-	                          for it stopped the activity's JNI methods being registered at all,
-	                          so every launch died with UnsatisfiedLinkError on n_onCreate before
-	                          any managed code ran. The jar still ships, putting the classes in
-	                          the dex, and FmodJava calls them through JNI by name.
-
-	  Conditioned so the project still builds with neither present: everything except the audio
-	  can be worked on without them.
-	-->
-	<ItemGroup Condition="Exists('lib\android\fmod.jar')">
-		<AndroidLibrary Include="lib\android\fmod.jar" Bind="false" />
-	</ItemGroup>
 
 	<!--
 	  The sounds ship as ONE zip asset, unpacked on first run - see AndroidStorage.
@@ -82,6 +55,10 @@
 	  contain. Packaging them one at a time also made aapt2 walk half a gigabyte of files it had
 	  nothing to do to. A zip sidesteps both, keeps every name exactly as it is, and unpacks faster.
 	-->
+	<ItemGroup>
+		<AndroidAsset Include="..\licenses\*.txt" Link="Assets\licenses\%(Filename)%(Extension)" />
+	</ItemGroup>
+
 	<Target Name="PackBebooContent" BeforeTargets="BeforeBuild">
 		<!-- Inside the target, not in a PropertyGroup above it. IntermediateOutputPath is set by an
 		     SDK import that is evaluated after this file, so up there it is still empty and both of

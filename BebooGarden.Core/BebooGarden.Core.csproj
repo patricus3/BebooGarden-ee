@@ -13,9 +13,7 @@
 	  What the platform does differ on is reached through interfaces declared here and implemented by
 	  each head: IGame, IGameUi, ISpeech and IInputFrame.
 
-	  FMOD is not one of those. Its own C# bindings live in Fmod/ and are plain P/Invoke against
-	  "fmod" with no framework dependency of any kind, so the same sound system serves both
-	  platforms and each one simply supplies its own fmod binary.
+	  OpenAL Soft is loaded through its native API; no MonoGame code is needed here.
 	-->
 
 	<PropertyGroup>
@@ -37,6 +35,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="MonoGame.Library.OpenAL" Version="1.25.2.2" />
+		<PackageReference Include="NLayer" Version="3.1.1" />
+		<PackageReference Include="NVorbis" Version="0.10.5" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 	</ItemGroup>
 

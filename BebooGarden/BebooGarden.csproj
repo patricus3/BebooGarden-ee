@@ -20,29 +20,23 @@
 		<ApplicationIcon>Icon.ico</ApplicationIcon>
 	</PropertyGroup>
 	<PropertyGroup>
-		<!-- No MonoGame content pipeline. Every sound in this game is opened by FMOD from the raw
+		<!-- No MonoGame content pipeline. Every sound in this game is opened by the audio engine from the raw
 		     file on disk, and nothing anywhere calls Content.Load, so the pipeline was transcoding
 		     518 mp3s and wavs into xnb files that were never once read - three minutes a build and
 		     351 MB of output that the Content item below then had to exclude from the release.
 		     It also failed the build outright: 25 of those files are at sample rates or bit depths
-		     MonoGame's importers refuse, which FMOD plays without complaint. -->
+		     MonoGame's importers refuse, which the raw decoder handles. -->
 		<EnableMGCBItems>false</EnableMGCBItems>
 	</PropertyGroup>
 	<ItemGroup>
+		<Content Include="..\licenses\*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
 		<!-- Content/bin and Content/obj are what that pipeline used to leave behind. Still excluded:
 		     the folders are on disk in existing checkouts and must not reach the release. -->
 		<Content Include="Content\**" Exclude="Content\bin\**;Content\obj\**">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
-		<!--
-		  Always, not PreserveNewest. These are vendor binaries, and they arrive carrying the vendor's
-		  own build date: fmod.dll 2.03.14 is stamped May 2026, which is older than the copy already
-		  sitting in the output folder from a build in September. PreserveNewest compares timestamps
-		  and nothing else, so it decided the old 2.02 dll was up to date and skipped it - and the
-		  game then started against a native library a whole minor version behind its bindings and
-		  died with ERR_HEADER_MISMATCH. It is under two megabytes; copying it every time is free.
-		-->
-		<Content Include="lib\**">
+		<!-- Keep the screen reader binaries alongside the game. -->
+		<Content Include="lib\screen-reader-libs\**">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 		<Content Include="mods\**">
@@ -66,7 +60,6 @@
 		</EmbeddedResource>
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Fmod5Sharp" Version="3.0.1" />
 		<PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.2.1105" />
 		<PackageReference Include="Myra" Version="1.5.9" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

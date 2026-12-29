@@ -49,7 +49,7 @@ public sealed class AndroidGame : IGame
   /// Work handed over from the UI thread, run on the next tick.
   ///
   /// Nothing the player does may run on Android's main thread. Plenty of the game blocks it for as
-  /// long as a sound lasts - PlayCinematic spins until the channel finishes, MusicFadeOut sleeps in
+  /// long as a sound lasts - PlayCinematic waits until the channel finishes, MusicFadeOut sleeps in
   /// quarter-second steps - which is entirely reasonable on a desktop game loop and is an
   /// Application Not Responding dialog on a phone. Hatching the first egg plays a cinematic, so
   /// this was not a corner case: it was the first thing a new player does.
@@ -183,7 +183,7 @@ public sealed class AndroidGame : IGame
     Paused = true;
 
     // Every channel, not just the ones the map knows about. Pausing the world leaves the music and
-    // anything already playing going, because FMOD mixes on its own thread and does not care that
+    // anything already playing going, because OpenAL mixes on its own thread and does not care that
     // nothing is ticking - which is why the garden kept playing to a locked screen.
     SoundSystem.SetAllPaused(true);
 

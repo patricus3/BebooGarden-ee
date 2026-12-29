@@ -55,11 +55,13 @@ echo [1/5] Publishing the game to %PAYLOAD%
 dotnet publish BebooGarden\BebooGarden.csproj -c %CONFIG% -r win-x64 --self-contained false -o "%PAYLOAD%" --nologo
 if errorlevel 1 goto :fail
 
-rem Before anything is packaged: FMOD will not start if its native library and its bindings differ,
-rem and it fails at launch rather than at build, so a mismatch ships and is only found by a player.
-rem 3.0b1 went out that way.
-powershell -NoProfile -ExecutionPolicy Bypass -File "tools\check_fmod_version.ps1" -Dll "%PAYLOAD%\lib\fmod.dll"
-if errorlevel 1 goto :fail
+rem Remove files left over in a previous incremental publish.
+if exist "%PAYLOAD%\lib\fmod.dll" del /q "%PAYLOAD%\lib\fmod.dll"
+if exist "%PAYLOAD%\Fmod5Sharp.dll" del /q "%PAYLOAD%\Fmod5Sharp.dll"
+if not exist "%PAYLOAD%\openal.dll" (
+  echo   *** OpenAL Soft is missing from the Windows payload.
+  goto :fail
+)
 
 rem --- 2. Standalone mods --------------------------------------------------
 rem Each mod writes its dll straight into its own folder next to mod.json, so the
@@ -112,6 +114,7 @@ rem does quietly. A machine JDK is not used even when there is one: the tooling
 rem wants 17 or 21, and a newer one makes it fail with a misleading error.
 echo.
 echo [5/5] Android
+if "%BEBOO_SKIP_ANDROID%"=="1" goto :summary
 set "ANDROID_SDK=%LOCALAPPDATA%\Android\Sdk"
 set "ANDROID_JDK=%LOCALAPPDATA%\Android\jdk"
 
@@ -136,20 +139,6 @@ if not exist "%ANDROID_SDK%\platform-tools" (
     -p:AndroidSdkDirectory="%ANDROID_SDK%" -p:JavaSdkDirectory="%ANDROID_JDK%" ^
     -p:AcceptAndroidSDKLicenses=True --nologo -v quiet
   if errorlevel 1 goto :fail
-)
-
-rem FMOD's Android libraries are not redistributable, so they may well not be here.
-rem Worth saying plainly, because the apk builds perfectly well without them and
-rem then has no sound at all, which is a confusing thing to discover on a phone.
-set "FMODFOUND="
-if exist "BebooGarden.Android\lib\android\arm64-v8a\libfmod.so" set "FMODFOUND=yes"
-if exist "BebooGarden.Android\lib\android\armeabi-v7a\libfmod.so" set "FMODFOUND=yes"
-if exist "BebooGarden.Android\lib\android\x86_64\libfmod.so" set "FMODFOUND=yes"
-if not defined FMODFOUND (
-  echo.
-  echo   *** No libfmod.so - the apk will build but will have no sound.
-  echo   *** Run download_deps.bat to sort that out.
-  echo.
 )
 
 dotnet publish "%ANDROID_PROJ%" -c %CONFIG% -f net11.0-android ^
@@ -177,7 +166,6 @@ echo.
 echo   game      %PAYLOAD%\BebooGarden.exe
 if defined ISCC echo   installer %DIST%\BebooGarden-EnhancedEdition-v%ISSVER%-setup.exe
 if "%BUILT_ANDROID%"=="yes" echo   apk       %DIST%\%APKNAME%
-if "%BUILT_ANDROID%"=="yes" if not defined FMODFOUND echo             ^(silent - run download_deps.bat for FMOD^)
 echo ============================================================
 echo.
 endlocal

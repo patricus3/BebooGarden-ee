@@ -371,8 +371,7 @@ dist/
 mods-standalone/**/*.dll
 mods-standalone/**/*.pdb
 
-# FMOD Android native libraries. Not redistributable - fetch them with download_deps.bat
-# (see BebooGarden.Android/lib/android/README.txt).
+# Ignore legacy local audio SDK files left from earlier versions.
 BebooGarden.Android/lib/android/**/*.so
 
 # Android SDK / JDK installed by build_all.bat, if anyone points them inside the repo.

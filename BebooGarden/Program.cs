@@ -2,10 +2,7 @@
 using System.IO;
 using System.Threading.Tasks;
 
-// fmod.dll sits in lib\ and is found by probing relative to the working directory, so the game only
-// started when that happened to be its own folder. Shortcuts set it, which is why this was never
-// noticed, but a command line, a launcher or a file manager need not, and the reward was a
-// DllNotFoundException before anything was on screen. Pin it to where the game actually lives.
+// Content and screen reader paths are relative to the game folder.
 Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
 // A crash used to take the window away with nothing written down anywhere, which makes a bug

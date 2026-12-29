@@ -1,0 +1,18 @@
+Beboo Garden uses OpenAL Soft as a separate, dynamically loaded audio library.
+
+OpenAL Soft is Copyright (c) the OpenAL Soft contributors and licensed under
+the GNU Library General Public License, version 2 or (at your option) a later
+version. See OpenAL-Soft-LICENSE.txt. You may replace openal.dll (Windows) or
+libopenal.so (Android) with an interface-compatible build and debug changes to
+that library. On Android, rebuild or repackage and sign the APK with your own
+key when testing a replacement. A differently signed APK cannot update an
+installed copy in place.
+
+Source and build scripts for the MonoGame.Library.OpenAL 1.25.2.2 binaries:
+https://github.com/MonoGame/MonoGame.Library.OpenAL/tree/6f90d0de793acd0451fe1790f1fb8b56967d3d7e
+https://github.com/kcat/openal-soft/tree/93358135d92f3aa2672ed95f9c6bb04f8482d578
+https://github.com/MonoGame/MonoGame.Library.BuildScripts/tree/8fb6d837f5100a3b25218ea17bb22e9d5f78a76f
+Check out the first commit with its submodules and follow its build instructions.
+
+The managed MP3 and Ogg Vorbis decoders use the MIT license. See
+NLayer-LICENSE.txt and NVorbis-LICENSE.txt.

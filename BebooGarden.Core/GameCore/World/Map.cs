@@ -263,7 +263,8 @@ public class Map
     }
     if (SeagullSoundBehaviour.ItsTime() && this == Beach)
     {
-     var SeaguleChannel=GameHost.Current.SoundSystem.System.PlaySound(GameHost.Current.SoundSystem.SeagullStream);
+      TreesAndAmbientChannels.RemoveAll(channel => !channel.IsPlaying);
+      var SeaguleChannel = GameHost.Current.SoundSystem.System.PlaySound(GameHost.Current.SoundSystem.SeagullStream);
       TreesAndAmbientChannels.Add(SeaguleChannel);
       SeagullSoundBehaviour.Done();
     }

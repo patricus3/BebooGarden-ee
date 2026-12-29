@@ -44,7 +44,7 @@ public sealed class MainActivity : Activity, AudioManager.IOnAudioFocusChangeLis
   ///
   /// Android destroys and recreates an activity whenever it feels like it - after the screen has
   /// been off a while, on a configuration change it was not told to keep. Building the game in
-  /// OnCreate meant each of those made a second AndroidGame with a second FMOD system inside it,
+  /// OnCreate meant each of those made a second AndroidGame with a second audio system inside it,
   /// while the first carried on playing, because nothing ever released it. That is the music
   /// playing twice, and then three times.
   /// </summary>
@@ -132,7 +132,7 @@ public sealed class MainActivity : Activity, AudioManager.IOnAudioFocusChangeLis
   }
 
   /// <summary>
-  /// Unpacks the content, points FMOD at its native library and starts the garden. Off the UI
+  /// Unpacks the content and starts the garden. Off the UI
   /// thread: the first run copies several hundred megabytes out of the package.
   /// </summary>
   private void Boot(GardenView surface)
@@ -141,13 +141,6 @@ public sealed class MainActivity : Activity, AudioManager.IOnAudioFocusChangeLis
     {
       Voice.Current.Say("Setting up your garden. This happens once.");
       AndroidStorage.Prepare(this);
-
-      // FMOD's Android build is half native and half Java, and the Java half has to be given the
-      // Context before any system can be created - that is how it reaches the audio device and the
-      // asset manager. Without this, System_Create returns ERR_INTERNAL and says nothing else.
-      // The native side needs no configuring: the bindings P/Invoke against "fmod" and Android
-      // resolves that to libfmod.so out of the apk's own native library directory.
-      FmodJava.Init(this);
 
       _game = new AndroidGame(new AndroidGameUi(() => _current));
       GameHost.Use(_game);
@@ -276,7 +269,7 @@ public sealed class MainActivity : Activity, AudioManager.IOnAudioFocusChangeLis
     if (ReferenceEquals(_current, this)) _current = null;
 
     // Only tear the game down when it is really finishing. A recreated activity gets the same
-    // game back, and releasing FMOD here would take the sound with it.
+    // game back, and closing the sound engine here would take the sound with it.
     if (IsFinishing)
     {
       _ticking?.Cancel();
@@ -285,8 +278,6 @@ public sealed class MainActivity : Activity, AudioManager.IOnAudioFocusChangeLis
       _speech?.Shutdown();
       _speech = null;
       _game = null;
-      // Hands back what Init took. Paired with the call in Boot.
-      try { FmodJava.Close(); } catch (Exception error) { Record("fmod shutdown", error); }
     }
 
     base.OnDestroy();

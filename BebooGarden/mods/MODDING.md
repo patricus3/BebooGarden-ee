@@ -107,7 +107,7 @@ picks one at random each time it needs that sound.
 | `sleep` | breathing while asleep |
 
 **Every category is optional.** A missing or empty one falls back to the base beboo voice, so three
-good sounds beat eleven mediocre ones. A file FMOD cannot decode is skipped and the rest of the
+good sounds beat eleven mediocre ones. A file the audio engine cannot decode is skipped and the rest of the
 voice still loads.
 
 ### What fits
@@ -257,7 +257,7 @@ There is currently no way to guarantee a particular creature, or to tie one to a
 | Mod appears but its code never runs | The mod is not ticked, or the game could not construct it. `crash.log` says which, tagged with your mod id. |
 | `IBebooMod` not recognised | Your project copied `BebooGarden.ModApi.dll` into the mod folder. Set `Private` to false so it does not. |
 | Creature appears, sounds like a normal beboo | Voice folders missing, empty, or under the wrong name. The folder under `creatures/` must equal the creature `id` exactly. |
-| One sound never plays | FMOD could not decode it. Re-export as plain PCM WAV. |
+| One sound never plays | the audio engine could not decode it. Re-export as plain PCM WAV. |
 | Creature never hatches | Mod not ticked, or luck — it is one in three, and only on a hatch. |
 
 The game writes unhandled errors to `crash.log` in `%LocalAppData%\BebooGarden`. If a mod does

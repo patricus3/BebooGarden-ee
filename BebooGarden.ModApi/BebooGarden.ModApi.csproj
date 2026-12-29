@@ -3,7 +3,7 @@
   <!--
     The surface a mod compiles against. Deliberately tiny and deliberately free of dependencies:
     the game references it, every mod references it, and it is the only thing the two have in
-    common. Nothing from MonoGame, FMOD or the game's own types leaks through it, so a mod built
+    common. Nothing from MonoGame, the audio engine or the game's own types leaks through it, so a mod built
     against one version keeps working while the game is rearranged behind it.
   -->
 

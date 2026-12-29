@@ -50,15 +50,7 @@ public partial class Beboo
   /// stopped the footstep instead of the previous chirp, and the chirps piled up on each other.
   /// </summary>
   public Channel? EffectChannel { get; set; }
-  public float VoicePitch
-  {
-    get => voicePitch; set
-    {
-      VoiceDsp.SetParameterFloat(0, value);
-      voicePitch = value;
-    }
-  }
-  public Dsp VoiceDsp { get; }
+  public float VoicePitch { get => voicePitch; set => voicePitch = value; }
   public int SwimLevel { get; set; } = 0;
   public bool Racer { get; set; } = false;
   public BebooType BebooType { get; set; }
@@ -81,7 +73,6 @@ public partial class Beboo
     Position = new Vector3(0, 0, 0);
     Name = string.IsNullOrEmpty(name) ? "boby" : name;
     BebooType = bebooType;
-    VoiceDsp = GameHost.Current.SoundSystem.System.CreateDSPByType(DspType.PitchShift);
     VoicePitch = voicePitch;
     SwimLevel = swimLevel;
     bool isSleepingAtStart = !racer && (DateTime.Now.Hour < 8 || DateTime.Now.Hour > 22);

@@ -179,6 +179,11 @@ Name: "{group}\{cm:ModdingFiles}"; Filename: "{app}\mods"; Components: modding
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppShortName}}"; Flags: nowait postinstall skipifsilent
 
+[InstallDelete]
+; Retire audio binaries installed by an older build.
+Type: files; Name: "{app}\lib\fmod.dll"
+Type: files; Name: "{app}\Fmod5Sharp.dll"
+
 [UninstallDelete]
 ; Only what setup put here. Saves live in %LocalAppData%\BebooGarden and are left alone entirely -
 ; uninstalling should not take somebody's beboos away, and reinstalling should find them again.

@@ -68,7 +68,7 @@ picks one at random each time.
 | `sleep`    | asleep                                |
 
 **Every category is optional.** A missing or empty one falls back to the base beboo voice, so you
-can ship three good sounds rather than eleven mediocre ones. A file FMOD cannot read is skipped and
+can ship three good sounds rather than eleven mediocre ones. A file the audio engine cannot read is skipped and
 the rest of the voice still loads.
 
 Mono 16 bit WAV at 22.05 kHz matches what the game ships. The base voice sits around 200 to 1200 Hz
