@@ -14,7 +14,7 @@ Add these under Settings, Secrets and variables, Actions:
 | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | The keystore that signed the earlier APKs, base64 encoded. If you never chose one, it is `%LOCALAPPDATA%\Xamarin\Mono for Android\debug.keystore` on the PC that built them. |
 | `ANDROID_KEY_ALIAS` | Key alias (`androiddebugkey` for the debug keystore). |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password (`android` for the debug keystore). |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password (`android` for the debug keystore). `ANDROID_STORE_PASSWORD` is accepted too. |
 | `ANDROID_KEY_PASSWORD` | Key password (`android` for the debug keystore). |
 
 PowerShell, to get the base64 value onto the clipboard:
