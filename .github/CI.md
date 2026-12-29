@@ -2,7 +2,7 @@
 
 `.github/workflows/build.yml` runs on pushes and pull requests to `main`, on `v*` tags and by hand.
 
-- **Windows installer**: `build_all.bat clean` with .NET 10 and Inno Setup 6. The installer is kept as the `windows-installer` artifact.
+- **Windows installer**: `build_all.bat clean` with .NET 11 and Inno Setup 6. The installer is kept as the `windows-installer` artifact.
 - **Android**: compiles the Android project. A signed APK is built only when the secrets below are set.
 - **Draft release**: on a `v*` tag, creates a draft release with the files attached. Publishing is manual. Notes come from `release-notes/<tag>.md` when present.
 

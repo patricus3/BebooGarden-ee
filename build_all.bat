@@ -132,7 +132,7 @@ if not exist "%ANDROID_SDK%\platform-tools" (
     goto :summary
   )
   echo        installing, this takes a few minutes...
-  dotnet build "%ANDROID_PROJ%" -t:InstallAndroidDependencies -f net10.0-android ^
+  dotnet build "%ANDROID_PROJ%" -t:InstallAndroidDependencies -f net11.0-android ^
     -p:AndroidSdkDirectory="%ANDROID_SDK%" -p:JavaSdkDirectory="%ANDROID_JDK%" ^
     -p:AcceptAndroidSDKLicenses=True --nologo -v quiet
   if errorlevel 1 goto :fail
@@ -152,7 +152,7 @@ if not defined FMODFOUND (
   echo.
 )
 
-dotnet publish "%ANDROID_PROJ%" -c %CONFIG% -f net10.0-android ^
+dotnet publish "%ANDROID_PROJ%" -c %CONFIG% -f net11.0-android ^
   -p:AndroidSdkDirectory="%ANDROID_SDK%" -p:JavaSdkDirectory="%ANDROID_JDK%" ^
   -o "%DIST%\android" --nologo -v quiet
 if errorlevel 1 goto :fail

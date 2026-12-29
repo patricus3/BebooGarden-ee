@@ -4,7 +4,7 @@
 	  Every line of Beboo Garden's game logic: beboos, items, maps, minigames, the save, the mod
 	  loader and the sound system.
 
-	  The target framework is plain net10.0 on purpose, with no platform suffix. That is what keeps
+	  The target framework is plain net11.0 on purpose, with no platform suffix. That is what keeps
 	  the game honest: this project *cannot* reference MonoGame, Myra, SharpHook, a screen reader or
 	  anything else that only exists on one platform, because the compiler will not allow it. So a
 	  beboo cannot come to behave differently on Windows than on a phone - there is one copy of the
@@ -19,7 +19,7 @@
 	-->
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<RollForward>Major</RollForward>
 		<LangVersion>preview</LangVersion>
 		<Nullable>enable</Nullable>

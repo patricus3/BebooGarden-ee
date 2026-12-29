@@ -64,13 +64,8 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
-      # The runners also carry newer SDKs, which dotnet would otherwise pick.
-      - name: Use the .NET 10 SDK
-        shell: bash
-        run: |
-          echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > global.json
-          dotnet --version
+          global-json-file: global.json
+      - run: dotnet --version
 
       - name: Make sure Inno Setup 6 is installed
         shell: pwsh
@@ -118,25 +113,20 @@ jobs:
           java-version: '21'
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
-      # The runners also carry newer SDKs, which dotnet would otherwise pick.
-      - name: Use the .NET 10 SDK
-        shell: bash
-        run: |
-          echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > global.json
-          dotnet --version
+          global-json-file: global.json
+      - run: dotnet --version
       - name: Install the Android workload and SDK parts
         run: |
           dotnet workload install android
           dotnet build BebooGarden.Android/BebooGarden.Android.csproj -t:InstallAndroidDependencies \
-            -f net10.0-android -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" \
+            -f net11.0-android -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" \
             -p:AcceptAndroidSDKLicenses=True
 
       - name: Compile check (no APK is kept)
         if: env.CAN_PACKAGE != 'true'
         run: |
           echo "::notice::No signed APK: FMOD or signing secrets are not set. Compiling only. See .github/CI.md"
-          dotnet build BebooGarden.Android/BebooGarden.Android.csproj -c Release -f net10.0-android \
+          dotnet build BebooGarden.Android/BebooGarden.Android.csproj -c Release -f net11.0-android \
             -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
 
       - name: Fetch the sounds
@@ -176,7 +166,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-          dotnet publish BebooGarden.Android/BebooGarden.Android.csproj -c Release -f net10.0-android \
+          dotnet publish BebooGarden.Android/BebooGarden.Android.csproj -c Release -f net11.0-android \
             -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" \
             -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true \
             -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.keystore" \

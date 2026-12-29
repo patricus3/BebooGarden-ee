@@ -34,10 +34,10 @@
 #define AppExe "BebooGarden.exe"
 
 ; The runtime the game needs. The project sets RollForward=Major, so a later major works too.
-; The aka.ms address always points at the newest patch of the 10.0 channel.
-#define DotNetMajor "10"
-#define DotNetUrl "https://aka.ms/dotnet/10.0/dotnet-runtime-win-x64.exe"
-#define DotNetManualUrl "https://dotnet.microsoft.com/download/dotnet/10.0"
+; The aka.ms address always points at the newest patch of the 11.0 channel.
+#define DotNetMajor "11"
+#define DotNetUrl "https://aka.ms/dotnet/11.0/dotnet-runtime-win-x64.exe"
+#define DotNetManualUrl "https://dotnet.microsoft.com/download/dotnet/11.0"
 
 #ifndef PayloadDir
   #define PayloadDir "payload"
@@ -205,7 +205,7 @@ end;
 
 { True when a runtime the game can use is already here. Every subfolder of
   shared\Microsoft.NETCore.App is named for its version, so the major number is all we need: the
-  project sets RollForward=Major, so anything from 10 upwards will run it. }
+  project sets RollForward=Major, so anything from 11 upwards will run it. }
 function HasDotNet(): Boolean;
 var
   Dir, Name: String;
