@@ -180,7 +180,65 @@ Console.WriteLine("counting what is really there");
   Check(around.GroupBy(item => item.Name).Single().Count() == 2, "they read as one kind of thing, counted twice");
 }
 
-// --- 6. a save can be read and written again ------------------------------------------
+// --- 6. populations that grow, thin out and spurt --------------------------------------
+Console.WriteLine("populations that grow and thin");
+{
+  var bubbles = new PopulationTarget(start: 15, low: 12, high: 18, cap: 24,
+      spurtOneIn: 8, spurtMin: 3, spurtMax: 6, spurtAddMin: 1, spurtAddMax: 3,
+      settleMin: 1, settleMax: 3);
+  var random = new Random(1234);
+  int lowest = int.MaxValue, highest = int.MinValue, biggestAllowance = 0, aboveBandCycles = 0, spurts = 0;
+  for (int cycle = 0; cycle < 5000; cycle++)
+  {
+    int before = bubbles.Target;
+    int allowance = bubbles.NextCycle(random);
+    biggestAllowance = Math.Max(biggestAllowance, allowance);
+    if (bubbles.Target > before + 2) spurts++;   // a drift moves at most 2; more than that is a spurt
+    lowest = Math.Min(lowest, bubbles.Target);
+    highest = Math.Max(highest, bubbles.Target);
+    if (bubbles.Target > bubbles.High) aboveBandCycles++;
+  }
+  Check(lowest >= 12 && highest <= 24, "the target never leaves the band or goes past the cap");
+  Check(lowest < 15 && highest > 15, "it moves both ways around where it started");
+  Check(highest > 18, "a spurt does push it above the band");
+  Check(spurts > 50 && spurts < 1250, "spurts stay occasional: about one cycle in eight");
+  Check(biggestAllowance == 3, "a spurt can put three of them down at once");
+  Check(aboveBandCycles < 5000 / 3, "and it spends most of its time inside the band");
+
+  // A spurt has to be a spurt: up for a few cycles, then back inside the band, not the new normal.
+  bool cameBack = false;
+  for (int attempt = 0; attempt < 200 && !cameBack; attempt++)
+  {
+    var population = new PopulationTarget(start: 15, low: 12, high: 18, cap: 24,
+        spurtOneIn: 2, spurtMin: 3, spurtMax: 6, spurtAddMin: 1, spurtAddMax: 3,
+        settleMin: 1, settleMax: 3);
+    var rng = new Random(attempt);
+    int cycles = 0;
+    while (population.Target <= population.High && cycles++ < 50) population.NextCycle(rng);
+    if (population.Target <= population.High) continue;    // no spurt in fifty cycles: another seed
+    int settled = 0;
+    while (population.Target > population.High && settled++ < 12) population.NextCycle(rng);
+    cameBack = population.Target <= population.High;
+  }
+  Check(cameBack, "a spurt comes back inside the band within a dozen cycles");
+
+  var snowballs = new PopulationTarget(start: 10, low: 8, high: 12, cap: 16,
+      spurtOneIn: 10, spurtMin: 2, spurtMax: 4, spurtAddMin: 1, spurtAddMax: 2,
+      settleMin: 1, settleMax: 3);
+  var snowRandom = new Random(99);
+  int smallLow = int.MaxValue, smallHigh = int.MinValue, smallAllowance = 0;
+  for (int cycle = 0; cycle < 5000; cycle++)
+  {
+    smallAllowance = Math.Max(smallAllowance, snowballs.NextCycle(snowRandom));
+    smallLow = Math.Min(smallLow, snowballs.Target);
+    smallHigh = Math.Max(smallHigh, snowballs.Target);
+  }
+  Check(smallLow >= 8 && smallHigh <= 16, "snowballs and fish keep to their smaller band and cap");
+  Check(smallHigh > 12, "they spurt too");
+  Check(smallAllowance == 2, "and a spurt puts at most two down at once");
+}
+
+// --- 7. a save can be read and written again ------------------------------------------
 // The first argument is a save file; without one this is skipped.
 Console.WriteLine("writing a save back out");
 if (args.Length > 0 && File.Exists(args[0]))

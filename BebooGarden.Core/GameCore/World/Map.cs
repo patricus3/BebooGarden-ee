@@ -126,6 +126,21 @@ public class Map
   private TimedBehaviour SeagullSoundBehaviour { get; set; }
   private TimedBehaviour FluffBallPopBehaviour { get; set; }
 
+  // What each map is aiming to hold, and how that number wanders. Not serialised: it is a live
+  // parameter of a living map, not part of a save.
+  private readonly PopulationTarget BubblePopulation = new(
+      start: 15, low: 12, high: 18, cap: 24,
+      spurtOneIn: 8, spurtMin: 3, spurtMax: 6, spurtAddMin: 1, spurtAddMax: 3,
+      settleMin: 1, settleMax: 3);
+  private readonly PopulationTarget SnowBallPopulation = new(
+      start: 10, low: 8, high: 12, cap: 16,
+      spurtOneIn: 10, spurtMin: 2, spurtMax: 4, spurtAddMin: 1, spurtAddMax: 2,
+      settleMin: 1, settleMax: 3);
+  private readonly PopulationTarget FishPopulation = new(
+      start: 10, low: 8, high: 12, cap: 16,
+      spurtOneIn: 10, spurtMin: 2, spurtMax: 4, spurtAddMin: 1, spurtAddMax: 2,
+      settleMin: 1, settleMax: 3);
+
   public Map(MapPreset preset, int sizeX, int sizeY, List<TreeLine> treeLines, List<WaterRectangle> waterPoints, List<MapConnexion> mapConnexions, ReverbProperties reverbPreset)
   {
     this.Preset = preset;
@@ -141,6 +156,43 @@ public class Map
     SeagullSoundBehaviour = new(1000 * 60 * 2, 1000 * 60 * 3, preset == MapPreset.beach);
     FluffBallPopBehaviour = new(4000, 9000, preset == MapPreset.fluff);
     ReverbPreset = reverbPreset;
+  }
+
+  /// <summary>
+  /// Grows one kind of thing towards what this map is aiming for, or thins it out when there are
+  /// more than that.
+  ///
+  /// The target wanders (see <see cref="PopulationTarget"/>), so the number moves on its own; the
+  /// cycle's allowance says how many may appear at once, which is how a spurt is felt; and when
+  /// there are more than the target one goes, because without that the count only ever climbs to
+  /// the highest number ever rolled and stays there, which is exactly the fixed ceiling this
+  /// replaces.
+  /// </summary>
+  private void GrowPopulation<T>(PopulationTarget population, Func<Item.Item> make,
+      bool excludeWater = false, bool onlyWater = false, Action<Item.Item>? onGone = null) where T : Item.Item
+  {
+    int allowance = population.NextCycle(GameHost.Current.Random);
+    List<Item.Item> here = Items.FindAll(item => item is T);
+    int count = here.Count;
+
+    for (int added = 0; added < allowance && count < population.Target; added++)
+    {
+      if (!AddItem(make(), GenerateRandomUnoccupedPosition(excludeWater, onlyWater))) break;
+      count++;
+    }
+
+    if (count <= population.Target || here.Count == 0) return;
+
+    Item.Item extra = here[GameHost.Current.Random.Next(here.Count)];
+    onGone?.Invoke(extra);
+    RemoveItem(extra);
+  }
+
+  /// <summary>A bubble thinned out of the water bursts where it floats.</summary>
+  private static void BurstBubble(Item.Item item)
+  {
+    if (item.Position is { } position)
+      GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.BubblePopSound, position);
   }
 
   private void PopTicketPack()
@@ -342,22 +394,14 @@ public class Map
     }
     if (SnowBallPopBehaviour.ItsTime())
     {
-      List<Item.Item> snowBalls = this.Items.FindAll(x => x is SnowBall);
-      if (snowBalls.Count < 10)
-      {
-        Vector3 randPos = GenerateRandomUnoccupedPosition();
-        AddItem(new SnowBall(), randPos);
-      }
+      GrowPopulation<SnowBall>(SnowBallPopulation, () => new SnowBall());
       SnowBallPopBehaviour.Done();
     }
     if (BubblePopBehaviour.ItsTime())
     {
-      List<Item.Item> bubbles = this.Items.FindAll(x => x is Bubble);
-      if (bubbles.Count < 15)
-      {
-        Vector3 randPos = GenerateRandomUnoccupedPosition(false);
-        AddItem(new Bubble(), randPos);
-      }
+      // A bubble that is thinned out bursts where it floats. A snowball or a fish just is not
+      // there any more: they have no sound of their own for going away.
+      GrowPopulation<Bubble>(BubblePopulation, () => new Bubble(), onGone: BurstBubble);
       BubblePopBehaviour.Done();
     }
     // Every map, every frame, not only the one you are standing on: a fluffball left behind has to
@@ -371,13 +415,11 @@ public class Map
     }
     if (FishSpawnBehaviour.ItsTime() && this == Beach)
     {
-      List<Item.Item> fishes = this.Items.FindAll(x => x is Fish);
-      if (fishes.Count < 10)
-      {
-        Vector3 randPos = GenerateRandomUnoccupedPosition(onlyWater: true);
-        AddItem(new Fish(), randPos);
-        FishSpawnBehaviour.Done();
-      }
+      // Done() used to sit inside the "there are too few" branch, so once the beach was full this
+      // ran on every frame instead of every few seconds, and the first fish taken was replaced at
+      // once. The timer is the timer; what the map holds is a separate question.
+      GrowPopulation<Fish>(FishPopulation, () => new Fish(), onlyWater: true);
+      FishSpawnBehaviour.Done();
     }
   }
   public static void CheckUnlocks(IGame game, Beboo beboo, Action<string> announce)
