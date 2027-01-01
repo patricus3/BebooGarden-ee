@@ -102,6 +102,69 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  portable:
+    name: Windows portable zip
+    needs: version
+    runs-on: windows-latest
+    env:
+      # Not named VERSION: MSBuild reads environment variables as properties, and "3.0.1" is not a valid $(Version).
+      BEBOO_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      # The sounds are about half a gigabyte of Git LFS. Cache them so LFS bandwidth is not spent on every run.
+      - name: List LFS objects
+        shell: bash
+        run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-assets-id
+      - uses: actions/cache@v6
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          enableCrossOsArchive: true
+      - name: Fetch LFS assets
+        shell: bash
+        run: git lfs pull
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet --version
+
+      # The launcher installs a game by unpacking a zip and running the program inside its client
+      # folder, so this is a plain self-contained publish laid out that way. The Inno installer is
+      # for people; it is no use to the launcher, which cannot run an installer.
+      - name: Publish the game into client
+        shell: pwsh
+        run: |
+          dotnet publish BebooGarden/BebooGarden.csproj -c Release -r win-x64 --self-contained true -o stage/client
+          $exe = "stage\client\BebooGarden.exe"
+          if (-not (Test-Path $exe)) { Write-Host "::error::$exe was not produced"; exit 1 }
+          Get-Item $exe | Format-List Name, Length
+          Get-ChildItem stage/client | Measure-Object -Property Length -Sum | Format-List Count, Sum
+
+      - name: Zip it with client at the root
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $zip = "dist/beboo-garden-$env:BEBOO_VERSION-windows.zip"
+          # Not Compress-Archive: it cannot write an archive this big in one go.
+          7z a -tzip -mx=5 $zip .\stage\client
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::7z failed"; exit 1 }
+          Get-Item $zip | Format-List Name, Length
+          # The launcher looks for the program under client\ inside the zip, so check it is there.
+          7z l $zip | Select-String -Pattern "client\\BebooGarden.exe" -Quiet | ForEach-Object {
+            if (-not $_) { Write-Host "::error::client\BebooGarden.exe is not in the zip"; exit 1 }
+          }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-portable
+          path: dist/beboo-garden-*-windows.zip
+          if-no-files-found: error
+          compression-level: 0
+
   android:
     name: Android
     needs: version
@@ -176,7 +239,7 @@ jobs:
   release:
     name: Draft release
     if: github.ref_type == 'tag'
-    needs: [version, desktop, android]
+    needs: [version, desktop, android, portable]
     runs-on: ubuntu-latest
     permissions:
       contents: write
