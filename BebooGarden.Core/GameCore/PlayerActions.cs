@@ -65,7 +65,6 @@ public static class PlayerActions
   public static void SpeakObjectUnderCursor(IGame game)
   {
     TreeLine? treeLine = game.Map?.GetTreeLineAtPosition(game.PlayerPosition);
-    Item.Item? item = game.Map?.GetItemArroundPosition(game.PlayerPosition);
 
     foreach (Beboo beboo in BeboosUnderCursor(game, 1)) Voice.Current.Say(beboo.Name);
 
@@ -75,8 +74,21 @@ public static class PlayerActions
       else if (treeLine.Fruits == 0) Voice.Current.Say(BebooText.trees_empty);
       else if (treeLine.Fruits <= treeLine.FruitPerHour / 2) Voice.Current.Say(BebooText.trees_soonempty);
       else Voice.Current.Say(BebooText.trees_soonfull);
+      return;
     }
-    else if (item != null) Voice.Current.Say(item.Name);
+
+    // Everything on the square, not just whatever came first in the list. Two bubbles on one tile
+    // were announced as one bubble, so the second could not be heard at all - the tile answered
+    // once and then, when one of the two was taken, still answered the same way. One line per kind
+    // of thing, with the count when there are several, since that is what the bag says too.
+    List<Item.Item> here = game.Map?.GetItemsArroundPosition(game.PlayerPosition) ?? [];
+    foreach (var kind in here.GroupBy(item => item.Name))
+    {
+      int count = kind.Count();
+      Voice.Current.Say(count > 1
+          ? string.Format(BebooText.inventory_item, kind.Key, count)
+          : kind.Key);
+    }
   }
 
   // --- Who is here ---------------------------------------------------------
@@ -291,7 +303,7 @@ public static class PlayerActions
     Dictionary<string, Item.Item> options = [];
     foreach (Item.Item item in game.Inventory)
     {
-      int count = game.Inventory.Count(other => other.Name == item.Name);
+      int count = ItemRules.CountInBag(game.Inventory, item.Name);
       string label = count > 1 ? $"{item.Name} {count}" : item.Name;
       // First of each name wins; they are interchangeable.
       options.TryAdd(label, item);

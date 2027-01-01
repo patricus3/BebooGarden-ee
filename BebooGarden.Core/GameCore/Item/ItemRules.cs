@@ -35,6 +35,31 @@ public static class ItemRules
   }
 
   /// <summary>
+  /// How many of one kind of thing the bag really holds.
+  ///
+  /// Counted by the object, not by the line it is written on. A bag that lists the same bubble
+  /// twice is holding one bubble, and a menu that counts lines tells the player twenty bubbles
+  /// while eighteen are there - which is a number that reads like a bug and gives nothing to check
+  /// it against. Nothing should be able to put one object in twice now, but a save written by an
+  /// older build can still arrive with a duplicate, and this is what the bag menus ask.
+  /// </summary>
+  public static int CountInBag(IEnumerable<Item> bag, string name)
+  {
+    List<Item> distinct = [];
+    foreach (Item item in bag)
+    {
+      if (item.Name != name) continue;
+      bool already = false;
+      foreach (Item other in distinct)
+      {
+        if (ReferenceEquals(other, item)) { already = true; break; }
+      }
+      if (!already) distinct.Add(item);
+    }
+    return distinct.Count;
+  }
+
+  /// <summary>
   /// Takes an item off the ground, whichever map it is really on, and leaves it belonging to no
   /// map. It does not go into the bag: a bubble that pops is gone, not collected.
   ///

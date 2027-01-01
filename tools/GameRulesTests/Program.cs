@@ -154,7 +154,33 @@ Console.WriteLine("repairing a save from an older build");
   game.Inventory = [];
 }
 
-// --- 5. a save can be read and written again ------------------------------------------
+// --- 5. what a bag and a square are said to hold ---------------------------------------
+Console.WriteLine("counting what is really there");
+{
+  var first = new Bubble();
+  var second = new Bubble();
+  var listedTwice = new List<Item> { first, first, second };
+  Check(ItemRules.CountInBag(listedTwice, first.Name) == 2,
+      "two bubbles in the bag, one of them written twice, are counted as two");
+  Check(ItemRules.CountInBag([first], first.Name) == 1, "one bubble is counted as one");
+  Check(ItemRules.CountInBag([], first.Name) == 0, "an empty bag holds none");
+
+  // The square the player stands in is three by three, and everything in it has to be announced.
+  var room = NewMap(MapPreset.garden, 20);
+  var here = new Vector3(2, 2, 0);
+  var one = new Bubble();
+  var two = new Bubble();
+  var far = new Bubble();
+  room.AddItem(one, here);
+  room.AddItem(two, new Vector3(3, 2, 0));
+  room.AddItem(far, new Vector3(9, 9, 0));
+  List<Item> around = room.GetItemsArroundPosition(here);
+  Check(around.Count == 2, "two bubbles sharing the player's square are both found");
+  Check(!around.Contains(far), "and one across the garden is not");
+  Check(around.GroupBy(item => item.Name).Single().Count() == 2, "they read as one kind of thing, counted twice");
+}
+
+// --- 6. a save can be read and written again ------------------------------------------
 // The first argument is a save file; without one this is skipped.
 Console.WriteLine("writing a save back out");
 if (args.Length > 0 && File.Exists(args[0]))

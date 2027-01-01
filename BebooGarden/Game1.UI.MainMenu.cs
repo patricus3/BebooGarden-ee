@@ -175,7 +175,7 @@ public partial class Game1
 
       foreach (Item item in Game1.Instance.Inventory)
       {
-        int occurences = Game1.Instance.Inventory.FindAll(x => x.Name == item.Name).Count;
+        int occurences = ItemRules.CountInBag(Game1.Instance.Inventory, item.Name);
         string text = String.Format(BebooText.inventory_item, item.Name, occurences);
         if (options.Keys.ToList().Find(x => x.Contains(item.Name)) == null && occurences == 1)
         {
@@ -233,7 +233,10 @@ public partial class Game1
     {
       foreach (Item item in Game1.Instance.Map.Items)
       {
-        List<Item> sameItems = Game1.Instance.Map.Items.FindAll(x => x.Name == item.Name);
+        // Something with no position is not on the map, whatever list it is still written in: it
+        // cannot be walked to, so offering it here is offering a trip to nowhere.
+        if (item.Position is null) continue;
+        List<Item> sameItems = Game1.Instance.Map.Items.FindAll(x => x.Name == item.Name && x.Position is not null);
         int occurences = sameItems.Count;
 
         if (tPOptions.Keys.ToList().Find(x => x.Contains(item.Name)) == null && occurences == 1)

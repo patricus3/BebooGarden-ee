@@ -286,6 +286,17 @@ public class Map
         && Util.IsInSquare(item.Position.Value, position, 1), null);
   }
 
+  /// <summary>
+  /// Everything sharing a square with a spot: the same three by three square the player hears and
+  /// reaches an item through. GetItemArroundPosition answers with the first of them, which is all
+  /// taking or acting on one needs, and not enough to say how many are there.
+  /// </summary>
+  public List<Item.Item> GetItemsArroundPosition(Vector3 position)
+  {
+    return Items?.FindAll(item => item != null && item.Position != null
+        && Util.IsInSquare(item.Position.Value, position, 1)) ?? [];
+  }
+
   public Item.Item? GetItemArroundPosition(Vector3 position)
   {
     return Items == null || Items.Count == 0
