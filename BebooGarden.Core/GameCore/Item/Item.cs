@@ -57,10 +57,15 @@ public abstract class Item
   /// smallest map is 24 by 24 against the garden's 60 by 60, one visit to the fluff was enough to
   /// crush the whole snowfield's worth of snowballs into a quarter of it and pile them against
   /// the edge. It only ever got worse, never better.
+  ///
+  /// There is deliberately no fallback to GameHost.Current.Map. An item that belongs to no map has
+  /// no bounds to be kept inside, and every item being read back out of a save belongs to no map
+  /// yet: falling back to the player's map there is what did the crushing, because it ran for
+  /// every item in the file while the player was standing on whichever map they saved on.
   /// </summary>
   protected System.Numerics.Vector3 ClampToOwnMap(System.Numerics.Vector3 value, out bool hitWall)
   {
-    World.Map? map = OwnerMap ?? GameHost.Current.Map;
+    World.Map? map = OwnerMap;
     if (map == null)
     {
       hitWall = false;
@@ -85,11 +90,10 @@ public abstract class Item
 
   public virtual void Take()
   {
-    GameHost.Current.Map?.Items.Remove(this);
-    OwnerMap = null;
-    Position = null;
+    // Which map the item comes off, and never more than one entry in the bag, are rules rather
+    // than sound effects; they live in ItemRules where they can be tested without an audio device.
+    if (!ItemRules.MoveToBag(this, GameHost.Current.Map, GameHost.Current.Inventory)) return;
     GameHost.Current.SoundSystem.System.PlaySound(GameHost.Current.SoundSystem.ItemTakeSound);
-    GameHost.Current.Inventory.Add(this);
     // The sound alone is eighty milliseconds long and easily lost under a map's ambience.
     Voice.Current.Say(
         string.Format(Content.BebooText.ui_itemtake, Name));

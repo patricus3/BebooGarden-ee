@@ -17,7 +17,9 @@ public class Chest : Item
   public override int Cost { get; set; } = 5;
   public override void Action()
   {
-    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.ItemChestOpenSound, (Vector3)Position);
+    // A chest in the bag cannot be opened from anywhere; this used to throw on a null position.
+    if (Position is not { } here) return;
+    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.ItemChestOpenSound, here);
     //var beboo = GameHost.Current.ChooseBeboo();
     GameHost.Current.CurrentPlayingMiniGame = new Minigame.memory.Memory(GameHost.Current.SoundSystem.Volume);
     GameHost.Current.CurrentPlayingMiniGame.Start();

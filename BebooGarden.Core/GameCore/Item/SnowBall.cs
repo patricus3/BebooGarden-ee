@@ -61,7 +61,9 @@ public class SnowBall : Item
 
   public override void Action()
   {
-    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.ItemSnowBallKickSound, Position.Value);
+    // In the bag there is nowhere to kick from; this used to throw on a null position.
+    if (Position is not { } here) return;
+    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.ItemSnowBallKickSound, here);
     Direction = DIRECTIONS[GameHost.Current.Random.Next(DIRECTIONS.Length)];
   }
   public override void BebooAction(Beboo beboo)
@@ -78,12 +80,15 @@ public class SnowBall : Item
       if (Direction == null || Position == null) return;
       Position += Direction;
       GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.BebooStepSnowSound, Position.Value);
-      if (GameHost.Current.Map != null)
+      // The map this snowball is on, not the one the player is on.
+      var map = OwnerMap ?? GameHost.Current.Map;
+      if (map != null)
       {
-        List<Item> snowBalls = GameHost.Current.Map.Items.FindAll(x => x is SnowBall);
-        foreach (SnowBall otherSnowBall in snowBalls)
+        foreach (Item candidate in new List<Item>(map.Items))
         {
-          if (otherSnowBall.Direction == null && Util.IsInSquare(Position.Value, otherSnowBall.Position.Value, 1))
+          if (candidate is not SnowBall otherSnowBall || ReferenceEquals(otherSnowBall, this)) continue;
+          if (otherSnowBall.Direction == null && otherSnowBall.Position is { } otherPosition
+              && Util.IsInSquare(Position.Value, otherPosition, 1))
           {
             otherSnowBall.Action();
           }

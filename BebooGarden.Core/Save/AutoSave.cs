@@ -1,5 +1,6 @@
 using BebooGarden.GameCore;
 using System;
+using System.IO;
 
 namespace BebooGarden.Save;
 
@@ -49,10 +50,21 @@ public static class AutoSave
     {
       SaveCapture.Write(game);
     }
-    catch (Exception)
+    catch (Exception error)
     {
-      // Deliberately swallowed. The next one is two minutes away, and a garden that keeps playing
-      // is better than one that stops because a disk was busy.
+      // Still never takes the game down - but never silent either. A save that fails quietly
+      // leaves an old file on disk that looks like the garden being played, which is how a bag
+      // reading twenty bubbles ends up in a file with none in it, and nobody can tell why.
+      try
+      {
+        File.AppendAllText(GamePaths.CrashLog,
+            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  the garden could not be saved: {error}"
+            + $"{Environment.NewLine}{Environment.NewLine}");
+      }
+      catch (Exception)
+      {
+        // Nowhere to write it down at all. The next attempt is two minutes away.
+      }
     }
   }
 

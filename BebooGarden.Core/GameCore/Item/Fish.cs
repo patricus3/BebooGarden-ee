@@ -55,7 +55,9 @@ public class Fish : Item
   public override Channel? Channel { get; set; }
   public override void Action()
   {
-    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.FishFleeSound, Position.Value);
+    // A fish in the bag has nowhere to flee from; this used to throw on a null position.
+    if (Position is not { } here) return;
+    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.FishFleeSound, here);
   }
   public override void BebooAction(Beboo beboo)
   {

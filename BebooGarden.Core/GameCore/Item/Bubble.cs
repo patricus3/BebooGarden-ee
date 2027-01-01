@@ -57,11 +57,16 @@ public class Bubble : Item
 
   public override void Action()
   {
-    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.BubbleSounds, Position.Value);
+    // A bubble in the bag has no position to play from. Acting on one used to throw here, and the
+    // throw took the whole update with it.
+    if (Position is not { } here) return;
+    GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.BubbleSounds, here);
     if (GameHost.Current.Random.Next(5) == 1)
     {
-      GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.BubblePopSound, Position.Value);
-      GameHost.Current.Map?.Items.Remove(this);
+      GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.BubblePopSound, here);
+      // Its own map, not the one the player happens to be standing on: popping against the wrong
+      // list left a bubble in a map it no longer belonged to, silent, and impossible to pop.
+      ItemRules.RemoveFromGround(this, GameHost.Current.Map);
       MoveBehaviour.Stop();
       SlowDriftBehaviour.Stop();
     }
@@ -93,12 +98,16 @@ public class Bubble : Item
       if (Direction == null || Position == null) return;
       Position += Direction;
       GameHost.Current.SoundSystem.PlaySoundAtPosition(GameHost.Current.SoundSystem.BubbleSounds, Position.Value);
-      if (GameHost.Current.Map != null)
+      // Bubbles on the map this one is lying on, not the map the player is standing on: a bubble
+      // left behind in another realm used to kick whatever was around the player instead.
+      var map = OwnerMap ?? GameHost.Current.Map;
+      if (map != null)
       {
-        List<Item> bubbles = GameHost.Current.Map.Items.FindAll(x => x is Bubble);
-        foreach (Bubble otherBubble in bubbles)
+        foreach (Item candidate in new List<Item>(map.Items))
         {
-          if (otherBubble.Direction == null && Util.IsInSquare(Position.Value, otherBubble.Position.Value, 1))
+          if (candidate is not Bubble otherBubble || ReferenceEquals(otherBubble, this)) continue;
+          if (otherBubble.Direction == null && otherBubble.Position is { } otherPosition
+              && Util.IsInSquare(Position.Value, otherPosition, 1))
           {
             otherBubble.Action();
           }
