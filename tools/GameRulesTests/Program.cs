@@ -122,7 +122,39 @@ Console.WriteLine("taking and popping across maps");
   Check(popped.Position is null, "and stops having a position");
 }
 
-// --- 4. a save can be read and written again ------------------------------------------
+// --- 4. what older builds left in a save ----------------------------------------------
+Console.WriteLine("repairing a save from an older build");
+{
+  var garden = Map.Garden;
+  var bag = new List<Item>();
+  var twice = new Bubble();
+  bag.Add(twice);
+  bag.Add(twice);
+  game.Inventory = bag;
+
+  var ghost = new Bubble();
+  garden.AddItem(ghost, new Vector3(3, 3, 0));
+  ghost.Position = null;              // what a take against the wrong map used to leave behind
+
+  var ghostAlreadyHeld = new Bubble();
+  garden.AddItem(ghostAlreadyHeld, new Vector3(5, 5, 0));
+  ghostAlreadyHeld.Position = null;
+  bag.Add(ghostAlreadyHeld);
+
+  SaveRestore.RepairLeftovers(game);
+
+  Check(game.Inventory.Count(i => ReferenceEquals(i, twice)) == 1, "the bag keeps one copy of an object it held twice");
+  Check(!garden.Items.Contains(ghost), "a ghost leaves the map");
+  Check(game.Inventory.Contains(ghost), "and goes into the bag, so it is not lost");
+  Check(!garden.Items.Contains(ghostAlreadyHeld), "a ghost the bag already had leaves the map too");
+  Check(game.Inventory.Count(i => ReferenceEquals(i, ghostAlreadyHeld)) == 1, "without doubling it in the bag");
+
+  garden.RemoveItem(ghost);
+  garden.RemoveItem(ghostAlreadyHeld);
+  game.Inventory = [];
+}
+
+// --- 5. a save can be read and written again ------------------------------------------
 // The first argument is a save file; without one this is skipped.
 Console.WriteLine("writing a save back out");
 if (args.Length > 0 && File.Exists(args[0]))

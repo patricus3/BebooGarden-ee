@@ -6,6 +6,7 @@ using BebooGarden.MiniGames;
 using BebooGarden.Minigame;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 
 namespace BebooGarden.Save;
@@ -64,6 +65,8 @@ public static class SaveRestore
     if (game.Save.Flags.NewGame) StartFreshGarden(game);
     else RestoreGarden(game);
 
+    RepairLeftovers(game);
+
     game.SoundSystem.LoadMap(game.Map);
     game.ChangeMapMusic();
     game.SoundSystem.MusicVolume = game.Save.MusicLevel ?? 1f;
@@ -74,6 +77,36 @@ public static class SaveRestore
   {
     game.PlayerPosition = NewGameStart;
     game.Map!.AddItem(new Egg(game.Save.FavoredColor), FirstEggAt);
+  }
+
+  /// <summary>
+  /// Tidies up what older builds left in a save, so that opening one gives a sane garden.
+  ///
+  /// Two shapes of damage, both from taking an item off the wrong map. An item that is in the bag
+  /// and still listed on a map is a ghost: every lookup skips items with no position, so it can be
+  /// found by the item search, and then cannot be reached, acted on or picked up by anything. And
+  /// the bag itself can hold the same object several times over, which is how twenty bubbles fit
+  /// in a bag that only ever held three.
+  ///
+  /// Neither is the player's doing and neither is worth losing anything over: the bag keeps one of
+  /// each object, and a ghost the bag does not already have goes into it rather than being thrown
+  /// away.
+  /// </summary>
+  public static void RepairLeftovers(IGame game)
+  {
+    List<Item> bag = [];
+    foreach (Item item in game.Inventory)
+      if (!bag.Contains(item)) bag.Add(item);
+    game.Inventory = bag;
+
+    foreach (Map map in Map.Maps.Values)
+    {
+      foreach (Item ghost in map.Items.Where(item => item.Position is null).ToList())
+      {
+        map.RemoveItem(ghost);
+        if (!bag.Contains(ghost)) bag.Add(ghost);
+      }
+    }
   }
 
   private static void RestoreGarden(IGame game)
