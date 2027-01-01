@@ -152,20 +152,51 @@ public class Map
     }
   }
 
+  /// <summary>
+  /// Somewhere to put something that is not already within reach of something else.
+  ///
+  /// This used to be called unoccupied and only avoided water and trees, so two snowballs could be
+  /// put on the same tile and two bubbles on top of each other - and after ten tries it returned
+  /// whatever it had last rolled, occupied or not. Ada's save has two snowballs on (-8, 8). The
+  /// retry count is higher now and the last resort is the first genuinely free tile rather than a
+  /// position known to be taken.
+  /// </summary>
   public Vector3 GenerateRandomUnoccupedPosition(bool excludeWater = false, bool onlyWater = false)
   {
-    int tryCounter = 0;
-    Vector3 randPos;
-    bool isInWater;
-    do
+    for (int attempt = 0; attempt < 200; attempt++)
     {
-      randPos = new Vector3(GameHost.Current.Random.Next(-SizeX / 2, SizeX / 2), GameHost.Current.Random.Next(-SizeY / 2, SizeY / 2), 0);
-      tryCounter++;
-      isInWater = IsInWater(randPos);
-    } while ((tryCounter <= 10 && excludeWater && isInWater)
-    || (tryCounter <= 10 && onlyWater && !isInWater)
-    || GetTreeLineAtPosition(randPos) != null);
-    return randPos;
+      Vector3 candidate = new(GameHost.Current.Random.Next(-SizeX / 2, SizeX / 2), GameHost.Current.Random.Next(-SizeY / 2, SizeY / 2), 0);
+      if (IsSuitableForItem(candidate, excludeWater, onlyWater)) return candidate;
+    }
+    return FirstSuitablePosition(excludeWater, onlyWater);
+  }
+
+  private bool IsSuitableForItem(Vector3 position, bool excludeWater, bool onlyWater)
+  {
+    if (!IsFreeForItem(position)) return false;
+    if (GetTreeLineAtPosition(position) != null) return false;
+    bool inWater = IsInWater(position);
+    if (excludeWater && inWater) return false;
+    if (onlyWater && !inWater) return false;
+    return true;
+  }
+
+  /// <summary>
+  /// The first free tile, for when there are too many things about for a random throw to find one.
+  /// Walks the map from one corner; if every tile is taken it gives up and returns the middle,
+  /// which is at least a real position on this map.
+  /// </summary>
+  private Vector3 FirstSuitablePosition(bool excludeWater, bool onlyWater)
+  {
+    for (int x = -SizeX / 2; x <= SizeX / 2; x++)
+    {
+      for (int y = -SizeY / 2; y <= SizeY / 2; y++)
+      {
+        Vector3 candidate = new(x, y, 0);
+        if (IsSuitableForItem(candidate, excludeWater, onlyWater)) return candidate;
+      }
+    }
+    return new Vector3(0, 0, 0);
   }
 
   public Vector3 Clamp(Vector3 value)
@@ -211,6 +242,36 @@ public class Map
     item.OwnerMap = this;
     item.Position = position;
     if (Paused) item.Pause();
+    return true;
+  }
+
+  /// <summary>
+  /// Takes one item off this map, wherever in the list it is.
+  ///
+  /// RemoveAll rather than Remove: the same item can appear twice in a list written by an older
+  /// build, and leaving the second copy behind gives you something lying on the ground that is
+  /// also in the bag - invisible, un-poppable, and counted twice.
+  /// </summary>
+  public void RemoveItem(Item.Item item)
+  {
+    items.RemoveAll(here => ReferenceEquals(here, item));
+  }
+
+  /// <summary>
+  /// Whether anything is close enough to a spot that something put there could be told apart from
+  /// it. Items are heard and reached through a three by three square, so two things a tile apart
+  /// are one thing to the player: only the first is ever announced or acted on.
+  /// </summary>
+  public bool IsFreeForItem(Vector3 position)
+  {
+    foreach (Item.Item item in items)
+    {
+      if (item?.Position is { } itemPosition && Util.IsInSquare(itemPosition, position, 1)) return false;
+    }
+    foreach (Beboo beboo in Beboos)
+    {
+      if (beboo is not null && Util.IsInSquare(beboo.Position, position, 1)) return false;
+    }
     return true;
   }
 
