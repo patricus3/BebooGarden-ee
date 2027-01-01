@@ -17,8 +17,8 @@
 		<LangVersion>preview</LangVersion>
 		<RootNamespace>BebooGarden.Droid</RootNamespace>
 		<ApplicationId>com.patricusprod.beboo.enhanced</ApplicationId>
-		<ApplicationVersion>7</ApplicationVersion>
-		<ApplicationDisplayVersion>3.0</ApplicationDisplayVersion>
+		<ApplicationVersion>8</ApplicationVersion>
+		<ApplicationDisplayVersion>3.0.1</ApplicationDisplayVersion>
 		<Product>Beboo Garden: Enhanced Edition</Product>
 		<Company>Saladeuh</Company>
 		<!-- Mods are loaded with Assembly.LoadFrom at run time, which full AOT and trimming would
