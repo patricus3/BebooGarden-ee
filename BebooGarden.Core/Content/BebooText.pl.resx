@@ -264,6 +264,11 @@ Zacznijmy od czegoś prostego: jak mam się do ciebie zwracać?</value>
 To szeroki kwadrat zieleni, z małą laguną po lewej i wysokimi drzewami owocowymi po prawej. Załóż słuchawki, jeśli masz: tutaj orientujesz się słuchem.
 Po prawej czeka jajko, które zaraz się wykluje. Kiedy skończę mówić, podejdź do niego strzałkami, a gdy usłyszysz je tuż przed sobą, naciśnij spację, żeby pomóc swojemu beboo wyjść ze skorupki.</value>
 	</data>
+	<data name="ui.welcome2.touch" xml:space="preserve">
+		<value>Dobrze, {0}, oto twój ogród. Od teraz jest twój, od nas wszystkich z centrum.
+To szeroki kwadrat zieleni, z małą laguną po lewej i wysokimi drzewami owocowymi po prawej. Załóż słuchawki, jeśli masz: tutaj orientujesz się słuchem.
+Po prawej czeka jajko, które zaraz się wykluje. Kiedy skończę mówić, przesuń palcem w lewo, w prawo, w górę albo w dół, żeby iść - przytrzymaj na końcu ruchu, żeby iść dalej - a gdy usłyszysz je tuż przed sobą, stuknij, żeby pomóc swojemu beboo wyjść ze skorupki.</value>
+	</data>
 	<data name="ui.aboutyou" xml:space="preserve">
 		<value>Świetnie! A teraz, {0}, zadam ci kilka pytań, żeby znaleźć beboo, który pasuje do ciebie najlepiej.
 Zacznijmy od czegoś prostego.</value>
@@ -292,6 +297,14 @@ Naciśnij F w dowolnej chwili, a powiem ci, jak się miewa {0}: czy jest szczę�
 P bierze {0} na ręce. Kiedy go trzymasz, przytrzymaj enter i naciskaj na przemian lewo i prawo, żeby go kołysać. Delikatnie. Kołysz równo, a zaśnie ci w ramionach; potrząśnij nim, a się rozpłacze i zapamięta to.
 Ten ogród to nie jedyne miejsce. Z czasem otwierają się ścieżki do innych miejsc, a przechodzi się, naciskając enter tam, gdzie słychać przejście. Twój beboo nie pójdzie za tobą sam: zagwiżdż spacją przed wyjściem albo zawołaj go numerem, a pójdzie z tobą. Warto go zabierać. Beboo, który zna tylko jedną łąkę, zaczyna się nudzić.
 Escape otwiera menu. To wszystko. Bawcie się dobrze.</value>
+	</data>
+	<data name="ui.quicktips.touch" xml:space="preserve">
+		<value>No dobrze. Zanim was zostawię, najważniejsze rzeczy.
+Jedzenie: stuknij drzewa po prawej, żeby je potrząsnąć. Potem stań obok {0} i stuknij, żeby podać owoc, tak samo jak przy jajku.
+Przytrzymaj palec w dowolnej chwili, a powiem ci, jak się miewa {0}: czy jest szczęśliwy, czy zmęczony.
+Stuknięcie dwoma palcami bierze {0} na ręce i odkłada z powrotem.
+Ten ogród to nie jedyne miejsce. Z czasem otwierają się ścieżki do innych miejsc, a przechodzi się, stukając dwukrotnie tam, gdzie słychać przejście. Twój beboo nie pójdzie za tobą sam: zagwiżdż stuknięciem trzema palcami przed wyjściem, a pójdzie z tobą. Warto go zabierać. Beboo, który zna tylko jedną łąkę, zaczyna się nudzić.
+Przytrzymanie dwoma palcami mówi ci, ile masz biletów i owoców. To wszystko. Bawcie się dobrze.</value>
 	</data>
 	<data name="ui.emptyinventory" xml:space="preserve">
 		<value>Nic nie ma w torbie</value>
@@ -657,5 +670,8 @@ W prawym górnym rogu ogrodu otworzyło się miękkie miejsce zwane puszystości
 	</data>
 	<data name="ui.hatchcolor" xml:space="preserve">
 		<value>Kolor twojego beboo: {0}!</value>
+	</data>
+	<data name="ui.settingup" xml:space="preserve">
+		<value>Przygotowuję twój ogród. To dzieje się tylko raz.</value>
 	</data>
 </root>

@@ -264,6 +264,11 @@ Fangen wir einfach an: Wie soll ich dich nennen?</value>
 Ein weites Viereck voller Grün, mit einer kleinen Lagune links und hohen Obstbäumen rechts. Setz Kopfhörer auf, wenn du welche hast: Hier findest du dich mit den Ohren zurecht.
 Rechts wartet ein Ei, das gleich schlüpft. Wenn ich fertig geredet habe, geh mit den Pfeiltasten hin, und sobald du es direkt vor dir hörst, drücke Leertaste, um deinem Beboo aus der Schale zu helfen.</value>
 	</data>
+	<data name="ui.welcome2.touch" xml:space="preserve">
+		<value>Also gut, {0}, hier ist dein Garten. Er gehört jetzt dir, von uns allen hier im Zentrum.
+Ein weites Viereck voller Grün, mit einer kleinen Lagune links und hohen Obstbäumen rechts. Setz Kopfhörer auf, wenn du welche hast: Hier findest du dich mit den Ohren zurecht.
+Rechts wartet ein Ei, das gleich schlüpft. Wenn ich fertig geredet habe, wisch nach links, rechts, oben oder unten, um zu gehen - halte am Ende der Wischbewegung, um weiterzugehen -, und sobald du es direkt vor dir hörst, tippe, um deinem Beboo aus der Schale zu helfen.</value>
+	</data>
 	<data name="ui.aboutyou" xml:space="preserve">
 		<value>Großartig! Nun, {0}, muss ich dir einige Fragen stellen, um das Beboo zu finden, das am besten zu dir passt.
 Lass uns simpel anfangen.</value>
@@ -292,6 +297,14 @@ Drück jederzeit F, und ich sage dir, wie es {0} geht: wie glücklich, wie müde
 P nimmt {0} auf den Arm. Während du es hältst, halte Eingabe und drücke abwechselnd links und rechts, um es zu wiegen. Sanft, bitte. Wiegst du gleichmäßig, schläft es in deinen Armen ein; schüttelst du es, weint es, und es merkt es sich.
 Dieser Garten ist nicht der einzige Ort. Mit der Zeit öffnen sich Wege zu anderen Orten, und du gehst hindurch, indem du dort Eingabe drückst, wo du einen hörst. Dein Beboo folgt dir nicht von selbst: Pfeife vorher mit der Leertaste, oder ruf es mit seiner Nummer, dann kommt es mit. Es lohnt sich, es mitzunehmen. Ein Beboo, das nur eine Wiese kennt, langweilt sich.
 Escape öffnet das Menü. Das war alles. Habt eine schöne Zeit miteinander.</value>
+	</data>
+	<data name="ui.quicktips.touch" xml:space="preserve">
+		<value>So. Bevor ich euch allein lasse, das Wichtigste.
+Futter: Tippe die Bäume rechts an, um sie zu schütteln. Dann stell dich neben {0} und tippe, um eine Frucht anzubieten, genau wie beim Ei.
+Halte jederzeit den Finger gedrückt, und ich sage dir, wie es {0} geht: wie glücklich, wie müde.
+Ein Tipp mit zwei Fingern nimmt {0} auf den Arm und legt es wieder ab.
+Dieser Garten ist nicht der einzige Ort. Mit der Zeit öffnen sich Wege zu anderen Orten, und du gehst hindurch, indem du dort doppelt tippst, wo du einen hörst. Dein Beboo folgt dir nicht von selbst: Pfeife vorher mit einem Tipp mit drei Fingern, dann kommt es mit. Es lohnt sich, es mitzunehmen. Ein Beboo, das nur eine Wiese kennt, langweilt sich.
+Zwei Finger gedrückt halten sagt dir deine Tickets und dein Obst. Das war alles. Habt eine schöne Zeit miteinander.</value>
 	</data>
 	<data name="ui.emptyinventory" xml:space="preserve">
 		<value>Nichts in der Tasche</value>
@@ -324,7 +337,7 @@ Escape öffnet das Menü. Das war alles. Habt eine schöne Zeit miteinander.</va
 		<value>{0} : {1}, {2} tickets</value>
 	</data>
 	<data name="shop.items" xml:space="preserve">
-		<value>Items ({0} remaining tickets)</value>
+		<value>Artikel ({0} übrige Tickets)</value>
 	</data>
 	<data name="shop.itemstitle" xml:space="preserve">
 		<value>Gegenstände</value>
@@ -657,5 +670,8 @@ Oben rechts im Garten hat ein weicher kleiner Ort aufgemacht: das Flauschige. Do
 	</data>
 	<data name="ui.hatchcolor" xml:space="preserve">
 		<value>Dein Beboo ist {0}!</value>
+	</data>
+	<data name="ui.settingup" xml:space="preserve">
+		<value>Dein Garten wird eingerichtet. Das passiert nur einmal.</value>
 	</data>
 </root>

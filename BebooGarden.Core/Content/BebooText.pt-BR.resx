@@ -264,6 +264,11 @@ Vamos começar pelo simples: como devo te chamar?</value>
 É um quadrado largo de verde, com uma lagoa pequena à esquerda e árvores frutíferas altas à direita. Coloque fones, se tiver: aqui você se orienta de ouvido.
 Tem um ovo esperando à sua direita, prestes a chocar. Quando eu parar de falar, vá até ele com as setas, e quando ouvi-lo bem à sua frente, aperte espaço para ajudar seu beboo a sair da casca.</value>
 	</data>
+	<data name="ui.welcome2.touch" xml:space="preserve">
+		<value>Muito bem, {0}, aqui está o seu jardim. Agora é seu, de todos nós aqui do centro.
+É um quadrado largo de verde, com uma lagoa pequena à esquerda e árvores frutíferas altas à direita. Coloque fones, se tiver: aqui você se orienta de ouvido.
+Tem um ovo esperando à sua direita, prestes a chocar. Quando eu parar de falar, deslize o dedo para a esquerda, a direita, para cima ou para baixo para andar - segure no fim do deslize para continuar -, e quando ouvi-lo bem à sua frente, toque na tela para ajudar seu beboo a sair da casca.</value>
+	</data>
 	<data name="ui.aboutyou" xml:space="preserve">
 		<value>Ótimo! Agora, {0}, preciso te fazer algumas perguntas para encontrar o Beboo que mais combina com você.
 Vamos começar com algo simples.</value>
@@ -292,6 +297,14 @@ Aperte F quando quiser e eu digo como {0} está: o quanto está feliz, o quanto 
 P pega {0} no colo. Enquanto estiver segurando, segure enter e alterne esquerda e direita para embalar. Com jeitinho, viu. Embale com calma e ele dorme no seu colo; sacuda e ele chora, e ele lembra disso.
 Este jardim não é o único lugar. Com o tempo, caminhos se abrem para outros lugares, e você passa apertando enter onde ouvir um. Seu beboo não vai te seguir sozinho: assobie com espaço antes de ir, ou chame pelo número dele, e ele vem junto. Vale a pena levá-lo. Um beboo que só conhece um campo acaba entediado.
 Escape abre o menu. É isso. Aproveitem a companhia um do outro.</value>
+	</data>
+	<data name="ui.quicktips.touch" xml:space="preserve">
+		<value>Pronto. Antes de deixar vocês dois, o que importa.
+Comida: toque nas árvores à sua direita para sacudi-las. Depois fique ao lado de {0} e toque para oferecer uma fruta, do mesmo jeito que fez com o ovo.
+Segure o dedo na tela quando quiser e eu digo como {0} está: o quanto está feliz, o quanto está cansado.
+Um toque com dois dedos pega {0} no colo, e o coloca de volta no chão.
+Este jardim não é o único lugar. Com o tempo, caminhos se abrem para outros lugares, e você passa tocando duas vezes onde ouvir um. Seu beboo não vai te seguir sozinho: assobie com um toque de três dedos antes de ir, e ele vem junto. Vale a pena levá-lo. Um beboo que só conhece um campo acaba entediado.
+Segurar com dois dedos diz quantos bilhetes e frutas você tem. É isso. Aproveitem a companhia um do outro.</value>
 	</data>
 	<data name="ui.emptyinventory" xml:space="preserve">
 		<value>Nada na bolsa</value>
@@ -657,5 +670,8 @@ Um cantinho macio chamado o fofo abriu no canto superior direito do jardim. Não
 	</data>
 	<data name="ui.hatchcolor" xml:space="preserve">
 		<value>Seu Beboo é {0}!</value>
+	</data>
+	<data name="ui.settingup" xml:space="preserve">
+		<value>Preparando o seu jardim. Isso acontece uma vez só.</value>
 	</data>
 </root>

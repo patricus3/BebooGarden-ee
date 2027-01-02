@@ -264,6 +264,11 @@ Commençons par le plus simple : comment dois-je vous appeler ?</value>
 C'est un grand carré de verdure, avec une petite lagune sur la gauche et de grands arbres fruitiers sur la droite. Mettez un casque si vous en avez un : ici, on se repère à l'oreille.
 Un œuf vous attend sur la droite, prêt à éclore. Dès que j'aurai fini de parler, approchez-vous avec les flèches, et quand vous l'entendrez juste devant vous, appuyez sur espace pour aider votre bébou à sortir de sa coquille.</value>
 	</data>
+	<data name="ui.welcome2.touch" xml:space="preserve">
+		<value>Bien, {0}, voici votre jardin. Il est à vous désormais, de la part de toute l'équipe du centre.
+C'est un grand carré de verdure, avec une petite lagune sur la gauche et de grands arbres fruitiers sur la droite. Mettez un casque si vous en avez un : ici, on se repère à l'oreille.
+Un œuf vous attend sur la droite, prêt à éclore. Dès que j'aurai fini de parler, balayez vers la gauche, la droite, le haut ou le bas pour marcher - maintenez à la fin du balayage pour continuer -, et quand vous l'entendrez juste devant vous, touchez l'écran pour aider votre bébou à sortir de sa coquille.</value>
+	</data>
 	<data name="ui.aboutyou" xml:space="preserve">
 		<value>Super ! Maintenant, {0}, je dois vous poser quelques questions pour vous trouver le Bébou qui vous conviendra le mieux.
 Commençons simplement.</value>
@@ -292,6 +297,14 @@ Appuyez sur F à tout moment et je vous dirai comment va {0} : son humeur, sa fa
 P prend {0} dans vos bras. Pendant que vous le portez, maintenez entrée en alternant gauche et droite pour le bercer. Doucement, hein. Bercez-le régulièrement et il s'endormira contre vous ; secouez-le et il pleurera, et il s'en souviendra.
 Ce jardin n'est pas le seul endroit. Au fil du temps, des chemins s'ouvrent vers d'autres lieux, et on passe en appuyant sur entrée là où on en entend un. Votre bébou ne vous suivra pas tout seul : sifflez avec espace avant de partir, ou appelez-le par son numéro, et il viendra avec vous. Ça vaut le coup de l'emmener. Un bébou qui ne voit qu'un seul pré finit par s'ennuyer.
 Échap ouvre le menu. C'est tout. Profitez bien l'un de l'autre.</value>
+	</data>
+	<data name="ui.quicktips.touch" xml:space="preserve">
+		<value>Voilà. Avant de vous laisser, l'essentiel.
+La nourriture : touchez les arbres sur votre droite pour les secouer. Ensuite, placez-vous à côté de {0} et touchez pour offrir un fruit, comme vous l'avez fait pour l'œuf.
+Maintenez le doigt à tout moment et je vous dirai comment va {0} : son humeur, sa fatigue.
+Un toucher à deux doigts prend {0} dans vos bras, et le repose.
+Ce jardin n'est pas le seul endroit. Au fil du temps, des chemins s'ouvrent vers d'autres lieux, et on passe en touchant deux fois là où on en entend un. Votre bébou ne vous suivra pas tout seul : sifflez avec un toucher à trois doigts avant de partir, et il viendra avec vous. Ça vaut le coup de l'emmener. Un bébou qui ne voit qu'un seul pré finit par s'ennuyer.
+Un maintien à deux doigts vous dit vos tickets et vos fruits. C'est tout. Profitez bien l'un de l'autre.</value>
 	</data>
 	<data name="ui.emptyinventory" xml:space="preserve">
 		<value>Aucun objets dans le sac</value>
@@ -657,5 +670,8 @@ Un petit endroit tout doux, la peluche, s'est ouvert en haut à droite du jardin
 	</data>
 	<data name="ui.hatchcolor" xml:space="preserve">
 		<value>Votre Bébou est {0} !</value>
+	</data>
+	<data name="ui.settingup" xml:space="preserve">
+		<value>Je prépare votre jardin. Cela n'arrive qu'une fois.</value>
 	</data>
 </root>

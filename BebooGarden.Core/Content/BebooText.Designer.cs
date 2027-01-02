@@ -540,6 +540,15 @@ namespace BebooGarden.Content {
         /// <summary>
         ///   Recherche une chaîne localisée semblable à Right, {0}, here is your garden. It's yours now, from all of us here at the centre. It's a wide square of greenery, with a small lagoon over to the left and tall fruit trees to the right. I'd put headphones on, if you have them: you'll find your way around this place by ear. There's an egg waiting on your right, about to hatch. Once I stop talking, walk over to it with the arrow keys, and when you hear it right in front of you, press space to help your beboo out of its shell..
         /// </summary>
+        /// <summary>
+        ///   A message shown once, while the first run unpacks the game.
+        /// </summary>
+        public static string ui_settingup {
+            get {
+                return ResourceManager.GetString("ui.settingup", resourceCulture);
+            }
+        }
+
         public static string ui_welcome2 {
             get {
                 return ResourceManager.GetString("ui.welcome2", resourceCulture);

@@ -264,6 +264,11 @@ Bắt đầu từ điều dễ nhất: tôi nên gọi bạn là gì?</value>
 Một khoảng vuông rộng đầy cây cỏ, có cái đầm nhỏ bên trái và những cây ăn quả cao bên phải. Nếu có tai nghe thì bạn nên đeo vào: ở đây bạn định hướng bằng tai.
 Bên phải có một quả trứng sắp nở. Khi tôi nói xong, hãy dùng phím mũi tên đi tới, và khi nghe thấy nó ngay trước mặt, nhấn phím cách để giúp bé Beboo chui ra khỏi vỏ.</value>
 	</data>
+	<data name="ui.welcome2.touch" xml:space="preserve">
+		<value>Được rồi, {0}, đây là khu vườn của bạn. Từ giờ nó là của bạn, quà từ tất cả chúng tôi ở trung tâm.
+Một khoảng vuông rộng đầy cây cỏ, có cái đầm nhỏ bên trái và những cây ăn quả cao bên phải. Nếu có tai nghe thì bạn nên đeo vào: ở đây bạn định hướng bằng tai.
+Bên phải có một quả trứng sắp nở. Khi tôi nói xong, hãy vuốt sang trái, phải, lên hoặc xuống để đi - giữ nguyên ở cuối cú vuốt để đi tiếp - và khi nghe thấy nó ngay trước mặt, chạm vào màn hình để giúp bé Beboo chui ra khỏi vỏ.</value>
+	</data>
 	<data name="ui.aboutyou" xml:space="preserve">
 		<value>Tuyệt vời! Giờ thì, {0}, mình cần hỏi bạn một vài câu để tìm được Beboo phù hợp nhất với bạn nhé.
 Bắt đầu với những câu hỏi đơn giản thôi!</value>
@@ -292,6 +297,14 @@ Nhấn F bất cứ lúc nào, tôi sẽ cho bạn biết {0} thế nào: vui ra
 P là bế {0} lên. Khi đang bế, giữ enter và nhấn xen kẽ trái phải để ru. Nhẹ nhàng thôi nhé. Ru đều thì bé sẽ ngủ trong tay bạn; lắc mạnh thì bé sẽ khóc, và bé sẽ nhớ đấy.
 Khu vườn này không phải nơi duy nhất. Dần dần sẽ có những lối mở ra các nơi khác, và bạn đi qua bằng cách nhấn enter ở chỗ nghe thấy lối đi. Bé Beboo sẽ không tự đi theo bạn: hãy huýt sáo bằng phím cách trước khi đi, hoặc gọi bé bằng số của bé, rồi bé sẽ đi cùng. Nên đưa bé đi chơi. Một bé Beboo chỉ biết mỗi một bãi cỏ thì sẽ chán.
 Escape mở menu. Thế là hết. Chúc hai bạn vui vẻ bên nhau.</value>
+	</data>
+	<data name="ui.quicktips.touch" xml:space="preserve">
+		<value>Vậy đó. Trước khi tôi để hai bạn lại với nhau, những điều quan trọng.
+Thức ăn: chạm vào cây bên phải để rung cây. Rồi đứng cạnh {0} và chạm để đưa quả, y như lúc bạn giúp quả trứng.
+Giữ ngón tay bất cứ lúc nào, tôi sẽ cho bạn biết {0} thế nào: vui ra sao, mệt ra sao.
+Chạm hai ngón là bế {0} lên, và đặt bé xuống lại.
+Khu vườn này không phải nơi duy nhất. Dần dần sẽ có những lối mở ra các nơi khác, và bạn đi qua bằng cách chạm hai lần ở chỗ nghe thấy lối đi. Bé Beboo sẽ không tự đi theo bạn: hãy huýt sáo bằng cách chạm ba ngón trước khi đi, rồi bé sẽ đi cùng. Nên đưa bé đi chơi. Một bé Beboo chỉ biết mỗi một bãi cỏ thì sẽ chán.
+Giữ hai ngón cho bạn biết số vé và số quả. Thế là hết. Chúc hai bạn vui vẻ bên nhau.</value>
 	</data>
 	<data name="ui.emptyinventory" xml:space="preserve">
 		<value>Không có gì trong túi</value>
@@ -657,5 +670,8 @@ Một nơi mềm mại tên là Xứ Bông vừa mở ra ở góc trên bên ph�
 	</data>
 	<data name="ui.hatchcolor" xml:space="preserve">
 		<value>Beboo của bạn là {0}!</value>
+	</data>
+	<data name="ui.settingup" xml:space="preserve">
+		<value>Đang chuẩn bị khu vườn của bạn. Việc này chỉ xảy ra một lần.</value>
 	</data>
 </root>

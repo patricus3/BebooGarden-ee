@@ -672,4 +672,7 @@ Two finger tap picks {0} up, and puts it down again.
 This garden isn't the only place. As you go on, paths open to other places, and you cross by double tapping where you hear one. Your beboo won't follow you on its own, so whistle with a three finger tap before you go, and it will come along with you. It's worth taking it places. A beboo that only ever sees one field gets bored.
 Two finger press and hold tells you your tickets and fruit. That's everything. Enjoy each other.</value>
   </data>
+	<data name="ui.settingup" xml:space="preserve">
+		<value>Setting up your garden. This happens once.</value>
+	</data>
 </root>

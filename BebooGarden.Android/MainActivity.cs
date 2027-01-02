@@ -5,6 +5,7 @@ using Android.Media;
 using Android.OS;
 using Android.Runtime;
 using Android.Views;
+using BebooGarden.Content;
 using BebooGarden.GameCore;
 using BebooGarden.GameCore.Input;
 using BebooGarden.GameCore.Pet;
@@ -139,7 +140,8 @@ public sealed class MainActivity : Activity, AudioManager.IOnAudioFocusChangeLis
   {
     try
     {
-      Voice.Current.Say("Setting up your garden. This happens once.");
+      // Said on every first run, so it is in the player's language like everything else.
+      Voice.Current.Say(BebooText.ui_settingup);
       AndroidStorage.Prepare(this);
 
       _game = new AndroidGame(new AndroidGameUi(() => _current));

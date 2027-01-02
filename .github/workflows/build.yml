@@ -37,6 +37,11 @@ jobs:
           fi
           echo "version=$game" >> "$GITHUB_OUTPUT"
 
+      # A missing translation is not a compile error, which is how the touch welcome and quick
+      # tips came to exist in English only: on a phone, five languages heard the keyboard ones.
+      - name: Every language complete
+        run: python3 tools/check_localization.py
+
   desktop:
     name: Windows installer
     needs: version
